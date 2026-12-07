@@ -9,6 +9,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "check": "node scripts/build.mjs --check",
+    "menu:sync": "node scripts/sync-menu.mjs",
     "test": "node --test",
     "seed:generate": "node scripts/generate-seed.mjs"
   },

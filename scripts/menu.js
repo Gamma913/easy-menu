@@ -1,7 +1,7 @@
 (() => {
   const search = document.querySelector("#dish-search");
-  let buttons = [...document.querySelectorAll(".category-button")];
-  let sections = [...document.querySelectorAll(".menu-section")];
+  const buttons = [...document.querySelectorAll(".category-button")];
+  const sections = [...document.querySelectorAll(".menu-section")];
   const clear = document.querySelector(".search-clear");
   const empty = document.querySelector(".empty-state");
   const status = document.querySelector(".search-status");
@@ -92,14 +92,6 @@
       if (image.complete && !image.naturalWidth) fallback();
     });
   }
-  document.addEventListener("menu:updated", () => {
-    buttons = [...document.querySelectorAll(".category-button")];
-    sections = [...document.querySelectorAll(".menu-section")];
-    if (!buttons.some((button) => button.dataset.category === category))
-      category = "all";
-    bindPhotos();
-    update();
-  });
   bindPhotos();
   update();
   revealAnchorCategory();

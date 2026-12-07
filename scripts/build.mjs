@@ -20,8 +20,8 @@ const [
 ] = await Promise.all([
   read("src/menu/page.html"),
   read("src/data/site.json"),
-  read("src/data/menu.json"),
-  readdir(new URL("img/", root)),
+  read("src/data/published-menu.json"),
+  readdir(new URL("img/", root), { recursive: true }),
   read("styles/menu.css"),
   read("scripts/menu.js"),
   read("src/admin/page.html"),
@@ -44,21 +44,26 @@ async function bundle(entry) {
   });
   return result.outputFiles[0].text;
 }
-const [publicBundle, adminBundle] = await Promise.all([
-  bundle("src/public/live-menu.mjs"),
-  bundle("src/admin/app.mjs"),
-]);
+const adminBundle = await bundle("src/admin/app.mjs");
 const version = (values) =>
   createHash("sha256").update(values.join("")).digest("hex").slice(0, 12);
-const assetVersion = version([css, script, publicBundle, configScript]);
+const assetVersion = version([css, script, menuText]);
+const publishedMenu = JSON.parse(menuText);
+const availableImages = new Set(images.map((name) => `img/${name.replaceAll('\\', '/')}`));
+for (const category of publishedMenu) {
+  for (const dish of category.items) {
+    if (dish.photo_url || (dish.image && (!/^img\/(?:[0-9]+\.(?:jpg|jpeg|png|webp)|published\/[a-f0-9]{64}\.(?:jpg|png|webp))$/.test(dish.image) || !availableImages.has(dish.image))))
+      throw new Error(`Missing or unsafe published photo: ${dish.image}`);
+  }
+}
 const output = renderMenuPage(
   template,
   {
     ...JSON.parse(siteText),
-    menuSource: config.supabaseUrl ? "live" : "static",
+    menuSource: "static",
   },
-  JSON.parse(menuText),
-  new Set(images.map((name) => `img/${name}`)),
+  publishedMenu,
+  availableImages,
   assetVersion,
 );
 const adminOutput = adminTemplate.replaceAll(
@@ -69,7 +74,6 @@ const generated = {
   "index.html": output,
   "admin/index.html": adminOutput,
   "config.js": configScript,
-  "scripts/menu-data.bundle.js": publicBundle,
   "scripts/admin.bundle.js": adminBundle,
 };
 
@@ -90,6 +94,7 @@ if (process.argv.includes("--check")) {
     writeFile(new URL(".nojekyll", root), ""),
     rm(new URL("2/", root), { recursive: true, force: true }),
     rm(new URL("Easy_menu.html", root), { force: true }),
+    rm(new URL("scripts/menu-data.bundle.js", root), { force: true }),
   ]);
   const destination = new URL("dist/", root);
   await rm(destination, { recursive: true, force: true });
