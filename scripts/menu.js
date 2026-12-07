@@ -1,7 +1,7 @@
 (() => {
   const search = document.querySelector("#dish-search");
-  const buttons = [...document.querySelectorAll(".category-button")];
-  const sections = [...document.querySelectorAll(".menu-section")];
+  let buttons = [...document.querySelectorAll(".category-button")];
+  let sections = [...document.querySelectorAll(".menu-section")];
   const clear = document.querySelector(".search-clear");
   const empty = document.querySelector(".empty-state");
   const status = document.querySelector(".search-status");
@@ -31,16 +31,24 @@
     });
     clear.hidden = !search.value;
     empty.hidden = found !== 0;
+    empty.querySelector("h2").textContent = sections.length
+      ? "Ничего не нашлось"
+      : "Пока нет доступных блюд";
+    empty.querySelector("p").textContent = sections.length
+      ? "Попробуйте другое название или откройте всё меню."
+      : "Позвоните нам, чтобы уточнить меню на сегодня.";
+    empty.querySelector("[data-reset]").hidden = !sections.length;
     status.hidden = !query && category === "all";
     status.textContent = `Блюд по вашему запросу: ${found}`;
   }
 
-  buttons.forEach((button) =>
-    button.addEventListener("click", () => {
+  document.querySelector(".category-bar").addEventListener("click", (event) => {
+    const button = event.target.closest(".category-button");
+    if (button) {
       category = button.dataset.category;
       update();
-    }),
-  );
+    }
+  });
   search.addEventListener("input", update);
   clear.addEventListener("click", () => {
     search.value = "";
@@ -72,14 +80,27 @@
   document.querySelectorAll("[data-search-controls]").forEach((element) => {
     element.hidden = false;
   });
-  document.querySelectorAll(".dish-photo img").forEach((image) => {
-    const fallback = () => {
-      image.hidden = true;
-      image.nextElementSibling.hidden = false;
-    };
-    image.addEventListener("error", fallback);
-    if (image.complete && !image.naturalWidth) fallback();
+  function bindPhotos() {
+    document.querySelectorAll(".dish-photo img").forEach((image) => {
+      if (image.dataset.fallbackBound) return;
+      image.dataset.fallbackBound = "true";
+      const fallback = () => {
+        image.hidden = true;
+        image.nextElementSibling.hidden = false;
+      };
+      image.addEventListener("error", fallback);
+      if (image.complete && !image.naturalWidth) fallback();
+    });
+  }
+  document.addEventListener("menu:updated", () => {
+    buttons = [...document.querySelectorAll(".category-button")];
+    sections = [...document.querySelectorAll(".menu-section")];
+    if (!buttons.some((button) => button.dataset.category === category))
+      category = "all";
+    bindPhotos();
+    update();
   });
+  bindPhotos();
   update();
   revealAnchorCategory();
 })();

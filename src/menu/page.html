@@ -9,10 +9,21 @@
       content="Меню Easy: супы, боулы, горячие блюда и салаты. Заказ и доставка по телефону."
     />
     <title>Easy — меню</title>
-    <link rel="stylesheet" href="{{assetPrefix}}styles/menu.css?v={{assetVersion}}" />
-    <script src="{{assetPrefix}}scripts/menu.js?v={{assetVersion}}" defer></script>
+    <link
+      rel="stylesheet"
+      href="{{assetPrefix}}styles/menu.css?v={{assetVersion}}"
+    />
+    <script
+      src="{{assetPrefix}}scripts/menu.js?v={{assetVersion}}"
+      defer
+    ></script>
+    <script src="{{assetPrefix}}config.js?v={{assetVersion}}"></script>
+    <script
+      src="{{assetPrefix}}scripts/menu-data.bundle.js?v={{assetVersion}}"
+      defer
+    ></script>
   </head>
-  <body>
+  <body data-menu-source="{{menuSource}}">
     <a class="skip-link" href="#menu">Перейти к меню</a>
     <header class="site-header shell">
       <a class="brand" href="./" aria-label="Easy — главная"
@@ -25,6 +36,11 @@
       </div>
     </header>
     <main class="shell" id="menu">
+      <noscript
+        ><p class="live-only">
+          Чтобы увидеть актуальное меню, включите JavaScript или позвоните нам.
+        </p></noscript
+      >
       <div class="menu-intro">
         <div>
           <h1>Меню</h1>
@@ -78,6 +94,12 @@
         </div>
       </div>
       <p class="search-status" role="status" aria-live="polite" hidden></p>
+      <div class="remote-status" role="status" hidden>
+        <p></p>
+        <button class="button" type="button" data-reload-menu hidden>
+          Попробовать ещё раз
+        </button>
+      </div>
       <div class="menu-sections">{{menuSections}}</div>
       <div class="empty-state" hidden>
         <h2>Ничего не нашлось</h2>

@@ -9,10 +9,21 @@
       content="Меню Easy: супы, боулы, горячие блюда и салаты. Заказ и доставка по телефону."
     />
     <title>Easy — меню</title>
-    <link rel="stylesheet" href="./styles/menu.css?v=728f8817f716" />
-    <script src="./scripts/menu.js?v=728f8817f716" defer></script>
+    <link
+      rel="stylesheet"
+      href="./styles/menu.css?v=6c7a569452f4"
+    />
+    <script
+      src="./scripts/menu.js?v=6c7a569452f4"
+      defer
+    ></script>
+    <script src="./config.js?v=6c7a569452f4"></script>
+    <script
+      src="./scripts/menu-data.bundle.js?v=6c7a569452f4"
+      defer
+    ></script>
   </head>
-  <body>
+  <body data-menu-source="static">
     <a class="skip-link" href="#menu">Перейти к меню</a>
     <header class="site-header shell">
       <a class="brand" href="./" aria-label="Easy — главная"
@@ -25,6 +36,11 @@
       </div>
     </header>
     <main class="shell" id="menu">
+      <noscript
+        ><p class="live-only">
+          Чтобы увидеть актуальное меню, включите JavaScript или позвоните нам.
+        </p></noscript
+      >
       <div class="menu-intro">
         <div>
           <h1>Меню</h1>
@@ -74,19 +90,24 @@
           >
             Всё меню
           </button>
-                    <button class="category-button" type="button" data-category="супы" aria-pressed="false">Супы <span>6</span></button>
-          <button class="category-button" type="button" data-category="боулы" aria-pressed="false">Боулы <span>4</span></button>
-          <button class="category-button" type="button" data-category="горячее" aria-pressed="false">Горячее <span>22</span></button>
-          <button class="category-button" type="button" data-category="салаты" aria-pressed="false">Салаты <span>11</span></button>
-          <button class="category-button" type="button" data-category="роллы-и-закуски" aria-pressed="false">Роллы и закуски <span>5</span></button>
-          <button class="category-button" type="button" data-category="фастфуд" aria-pressed="false">Фастфуд <span>8</span></button>
+          <button class="category-button" type="button" data-category="супы" aria-pressed="false">Супы <span>6</span></button>
+<button class="category-button" type="button" data-category="боулы" aria-pressed="false">Боулы <span>4</span></button>
+<button class="category-button" type="button" data-category="горячее" aria-pressed="false">Горячее <span>22</span></button>
+<button class="category-button" type="button" data-category="салаты" aria-pressed="false">Салаты <span>11</span></button>
+<button class="category-button" type="button" data-category="роллы-и-закуски" aria-pressed="false">Роллы и закуски <span>5</span></button>
+<button class="category-button" type="button" data-category="фастфуд" aria-pressed="false">Фастфуд <span>8</span></button>
         </div>
       </div>
       <p class="search-status" role="status" aria-live="polite" hidden></p>
-      <div class="menu-sections">      <section class="menu-section" id="супы" data-category="супы" aria-labelledby="heading-супы">
-        <div class="section-heading"><h2 id="heading-супы">Супы</h2><span>6</span></div>
-        <div class="dish-grid">
-        <article class="dish" data-name="Куриная лапша">
+      <div class="remote-status" role="status" hidden>
+        <p></p>
+        <button class="button" type="button" data-reload-menu hidden>
+          Попробовать ещё раз
+        </button>
+      </div>
+      <div class="menu-sections"><section class="menu-section" id="супы" data-category="супы" aria-labelledby="heading-супы">
+    <div class="section-heading"><h2 id="heading-супы">Супы</h2><span>6</span></div>
+    <div class="dish-grid">        <article class="dish" data-name="Куриная лапша">
           <div class="dish-photo">
             <img src="./img/1.jpg" alt="Куриная лапша" loading="lazy" width="640" height="480">
             <div class="dish-placeholder" hidden>
@@ -96,6 +117,8 @@
           </div>
           <div class="dish-info">
             <h3>Куриная лапша</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Куриный суп">
@@ -108,6 +131,8 @@
           </div>
           <div class="dish-info">
             <h3>Куриный суп</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Борщ">
@@ -120,6 +145,8 @@
           </div>
           <div class="dish-info">
             <h3>Борщ</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Чечевичный суп">
@@ -132,6 +159,8 @@
           </div>
           <div class="dish-info">
             <h3>Чечевичный суп</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Грибной крем-суп с картофелем">
@@ -144,6 +173,8 @@
           </div>
           <div class="dish-info">
             <h3>Грибной крем-суп с картофелем</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Том ям с креветкой">
@@ -156,14 +187,14 @@
           </div>
           <div class="dish-info">
             <h3>Том ям с креветкой</h3>
+            
+            
           </div>
-        </article>
-        </div>
-      </section>
-      <section class="menu-section" id="боулы" data-category="боулы" aria-labelledby="heading-боулы">
-        <div class="section-heading"><h2 id="heading-боулы">Боулы</h2><span>4</span></div>
-        <div class="dish-grid">
-        <article class="dish" data-name="Боул с курицей терияки и рисом">
+        </article></div>
+  </section>
+<section class="menu-section" id="боулы" data-category="боулы" aria-labelledby="heading-боулы">
+    <div class="section-heading"><h2 id="heading-боулы">Боулы</h2><span>4</span></div>
+    <div class="dish-grid">        <article class="dish" data-name="Боул с курицей терияки и рисом">
           <div class="dish-photo dish-photo--bowl">
             <img src="./img/7.jpg" alt="Боул с курицей терияки и рисом" loading="lazy" width="640" height="480">
             <div class="dish-placeholder" hidden>
@@ -173,6 +204,8 @@
           </div>
           <div class="dish-info">
             <h3>Боул с курицей терияки и рисом</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Боул с курицей и гречкой">
@@ -185,6 +218,8 @@
           </div>
           <div class="dish-info">
             <h3>Боул с курицей и гречкой</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Боул с говядиной и гречкой">
@@ -197,6 +232,8 @@
           </div>
           <div class="dish-info">
             <h3>Боул с говядиной и гречкой</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Боул с индейкой и рисом">
@@ -209,14 +246,14 @@
           </div>
           <div class="dish-info">
             <h3>Боул с индейкой и рисом</h3>
+            
+            
           </div>
-        </article>
-        </div>
-      </section>
-      <section class="menu-section" id="горячее" data-category="горячее" aria-labelledby="heading-горячее">
-        <div class="section-heading"><h2 id="heading-горячее">Горячее</h2><span>22</span></div>
-        <div class="dish-grid">
-        <article class="dish" data-name="Плов с курицей">
+        </article></div>
+  </section>
+<section class="menu-section" id="горячее" data-category="горячее" aria-labelledby="heading-горячее">
+    <div class="section-heading"><h2 id="heading-горячее">Горячее</h2><span>22</span></div>
+    <div class="dish-grid">        <article class="dish" data-name="Плов с курицей">
           <div class="dish-photo">
             <img src="./img/11.jpg" alt="Плов с курицей" loading="lazy" width="640" height="480">
             <div class="dish-placeholder" hidden>
@@ -226,6 +263,8 @@
           </div>
           <div class="dish-info">
             <h3>Плов с курицей</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Плов с говядиной">
@@ -238,6 +277,8 @@
           </div>
           <div class="dish-info">
             <h3>Плов с говядиной</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Жаркое из индейки с картофелем">
@@ -250,6 +291,8 @@
           </div>
           <div class="dish-info">
             <h3>Жаркое из индейки с картофелем</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Жаркое из курицы с грибами">
@@ -262,6 +305,8 @@
           </div>
           <div class="dish-info">
             <h3>Жаркое из курицы с грибами</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Жаркое из курицы">
@@ -274,6 +319,8 @@
           </div>
           <div class="dish-info">
             <h3>Жаркое из курицы</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Жаркое из говядины с овощами">
@@ -286,6 +333,8 @@
           </div>
           <div class="dish-info">
             <h3>Жаркое из говядины с овощами</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Картофельное пюре с котлетой">
@@ -298,6 +347,8 @@
           </div>
           <div class="dish-info">
             <h3>Картофельное пюре с котлетой</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Пюре со шницелем">
@@ -310,6 +361,8 @@
           </div>
           <div class="dish-info">
             <h3>Пюре со шницелем</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Рис со шницелем">
@@ -322,6 +375,8 @@
           </div>
           <div class="dish-info">
             <h3>Рис со шницелем</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Гречка с фрикадельками в томатном соусе">
@@ -334,6 +389,8 @@
           </div>
           <div class="dish-info">
             <h3>Гречка с фрикадельками в томатном соусе</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Гречка с котлетой">
@@ -346,6 +403,8 @@
           </div>
           <div class="dish-info">
             <h3>Гречка с котлетой</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Макароны по-флотски">
@@ -358,6 +417,8 @@
           </div>
           <div class="dish-info">
             <h3>Макароны по-флотски</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Макароны с котлетой">
@@ -370,6 +431,8 @@
           </div>
           <div class="dish-info">
             <h3>Макароны с котлетой</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Люля-кебаб из говядины с пюре">
@@ -382,6 +445,8 @@
           </div>
           <div class="dish-info">
             <h3>Люля-кебаб из говядины с пюре</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Стейк из индейки">
@@ -394,6 +459,8 @@
           </div>
           <div class="dish-info">
             <h3>Стейк из индейки</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Гуляш из говядины с макаронами">
@@ -406,6 +473,8 @@
           </div>
           <div class="dish-info">
             <h3>Гуляш из говядины с макаронами</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Бефстроганов с пюре">
@@ -418,6 +487,8 @@
           </div>
           <div class="dish-info">
             <h3>Бефстроганов с пюре</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Тефтели в сливочном соусе с рисом">
@@ -430,6 +501,8 @@
           </div>
           <div class="dish-info">
             <h3>Тефтели в сливочном соусе с рисом</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Голубцы со сметаной">
@@ -442,6 +515,8 @@
           </div>
           <div class="dish-info">
             <h3>Голубцы со сметаной</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Котлета по-домашнему с гречкой">
@@ -454,6 +529,8 @@
           </div>
           <div class="dish-info">
             <h3>Котлета по-домашнему с гречкой</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Куриная грудка, запечённая с овощами">
@@ -466,6 +543,8 @@
           </div>
           <div class="dish-info">
             <h3>Куриная грудка, запечённая с овощами</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Шашлык из курицы с лавашом">
@@ -478,14 +557,14 @@
           </div>
           <div class="dish-info">
             <h3>Шашлык из курицы с лавашом</h3>
+            
+            
           </div>
-        </article>
-        </div>
-      </section>
-      <section class="menu-section" id="салаты" data-category="салаты" aria-labelledby="heading-салаты">
-        <div class="section-heading"><h2 id="heading-салаты">Салаты</h2><span>11</span></div>
-        <div class="dish-grid">
-        <article class="dish" data-name="«Мимоза»">
+        </article></div>
+  </section>
+<section class="menu-section" id="салаты" data-category="салаты" aria-labelledby="heading-салаты">
+    <div class="section-heading"><h2 id="heading-салаты">Салаты</h2><span>11</span></div>
+    <div class="dish-grid">        <article class="dish" data-name="«Мимоза»">
           <div class="dish-photo">
 
             <div class="dish-placeholder">
@@ -495,6 +574,8 @@
           </div>
           <div class="dish-info">
             <h3>«Мимоза»</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="«Оливье»">
@@ -507,6 +588,8 @@
           </div>
           <div class="dish-info">
             <h3>«Оливье»</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="«Неженка»">
@@ -519,6 +602,8 @@
           </div>
           <div class="dish-info">
             <h3>«Неженка»</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="«Цезарь» с курицей">
@@ -531,6 +616,8 @@
           </div>
           <div class="dish-info">
             <h3>«Цезарь» с курицей</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="«Цезарь» с креветкой">
@@ -543,6 +630,8 @@
           </div>
           <div class="dish-info">
             <h3>«Цезарь» с креветкой</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="«Тбилиси»">
@@ -555,6 +644,8 @@
           </div>
           <div class="dish-info">
             <h3>«Тбилиси»</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Греческий">
@@ -567,6 +658,8 @@
           </div>
           <div class="dish-info">
             <h3>Греческий</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Винегрет">
@@ -579,6 +672,8 @@
           </div>
           <div class="dish-info">
             <h3>Винегрет</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="С печёной свёклой, фетой и кедровыми орешками">
@@ -591,6 +686,8 @@
           </div>
           <div class="dish-info">
             <h3>С печёной свёклой, фетой и кедровыми орешками</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="С булгуром и зеленью">
@@ -603,6 +700,8 @@
           </div>
           <div class="dish-info">
             <h3>С булгуром и зеленью</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="С отварной курицей, кукурузой и пекинской капустой">
@@ -615,14 +714,14 @@
           </div>
           <div class="dish-info">
             <h3>С отварной курицей, кукурузой и пекинской капустой</h3>
+            
+            
           </div>
-        </article>
-        </div>
-      </section>
-      <section class="menu-section" id="роллы-и-закуски" data-category="роллы-и-закуски" aria-labelledby="heading-роллы-и-закуски">
-        <div class="section-heading"><h2 id="heading-роллы-и-закуски">Роллы и закуски</h2><span>5</span></div>
-        <div class="dish-grid">
-        <article class="dish" data-name="Онигири">
+        </article></div>
+  </section>
+<section class="menu-section" id="роллы-и-закуски" data-category="роллы-и-закуски" aria-labelledby="heading-роллы-и-закуски">
+    <div class="section-heading"><h2 id="heading-роллы-и-закуски">Роллы и закуски</h2><span>5</span></div>
+    <div class="dish-grid">        <article class="dish" data-name="Онигири">
           <div class="dish-photo">
 
             <div class="dish-placeholder">
@@ -632,6 +731,8 @@
           </div>
           <div class="dish-info">
             <h3>Онигири</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Кимпаб с курицей и овощами">
@@ -644,6 +745,8 @@
           </div>
           <div class="dish-info">
             <h3>Кимпаб с курицей и овощами</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Хрустящие наггетсы с медово-горчичным соусом">
@@ -656,6 +759,8 @@
           </div>
           <div class="dish-info">
             <h3>Хрустящие наггетсы с медово-горчичным соусом</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Мини-шашлычки из курицы на шпажках">
@@ -668,6 +773,8 @@
           </div>
           <div class="dish-info">
             <h3>Мини-шашлычки из курицы на шпажках</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Картофельные дольки со специями">
@@ -680,14 +787,14 @@
           </div>
           <div class="dish-info">
             <h3>Картофельные дольки со специями</h3>
+            
+            
           </div>
-        </article>
-        </div>
-      </section>
-      <section class="menu-section" id="фастфуд" data-category="фастфуд" aria-labelledby="heading-фастфуд">
-        <div class="section-heading"><h2 id="heading-фастфуд">Фастфуд</h2><span>8</span></div>
-        <div class="dish-grid">
-        <article class="dish" data-name="Бургер классический с говядиной">
+        </article></div>
+  </section>
+<section class="menu-section" id="фастфуд" data-category="фастфуд" aria-labelledby="heading-фастфуд">
+    <div class="section-heading"><h2 id="heading-фастфуд">Фастфуд</h2><span>8</span></div>
+    <div class="dish-grid">        <article class="dish" data-name="Бургер классический с говядиной">
           <div class="dish-photo">
 
             <div class="dish-placeholder">
@@ -697,6 +804,8 @@
           </div>
           <div class="dish-info">
             <h3>Бургер классический с говядиной</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Чизбургер">
@@ -709,6 +818,8 @@
           </div>
           <div class="dish-info">
             <h3>Чизбургер</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Бургер с курицей">
@@ -721,6 +832,8 @@
           </div>
           <div class="dish-info">
             <h3>Бургер с курицей</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Сэндвич клубный">
@@ -733,6 +846,8 @@
           </div>
           <div class="dish-info">
             <h3>Сэндвич клубный</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Сэндвич с ветчиной и сыром">
@@ -745,6 +860,8 @@
           </div>
           <div class="dish-info">
             <h3>Сэндвич с ветчиной и сыром</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Сэндвич с курицей">
@@ -757,6 +874,8 @@
           </div>
           <div class="dish-info">
             <h3>Сэндвич с курицей</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Панини с ветчиной и сыром">
@@ -769,6 +888,8 @@
           </div>
           <div class="dish-info">
             <h3>Панини с ветчиной и сыром</h3>
+            
+            
           </div>
         </article>
         <article class="dish" data-name="Панини с курицей и грибами">
@@ -781,10 +902,11 @@
           </div>
           <div class="dish-info">
             <h3>Панини с курицей и грибами</h3>
+            
+            
           </div>
-        </article>
-        </div>
-      </section></div>
+        </article></div>
+  </section></div>
       <div class="empty-state" hidden>
         <h2>Ничего не нашлось</h2>
         <p>Попробуйте другое название или откройте всё меню.</p>

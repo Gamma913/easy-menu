@@ -1,40 +1,122 @@
-import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { createHash } from 'node:crypto';
-import { renderMenuPage } from '../src/menu/render.mjs';
+import { cp, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+import { renderMenuPage } from "../src/menu/render.mjs";
+import { validatePublicConfig } from "../src/backend/config.mjs";
 
-const root = new URL('../', import.meta.url);
-const read = (path) => readFile(new URL(path, root), 'utf8');
-const [template, site, menu, images, css, script] = await Promise.all([
-  read('src/menu/page.html'), read('src/data/site.json'), read('src/data/menu.json'),
-  readdir(new URL('img/', root)), read('styles/menu.css'), read('scripts/menu.js'),
+const root = new URL("../", import.meta.url);
+const read = (path) => readFile(new URL(path, root), "utf8");
+const [
+  template,
+  siteText,
+  menuText,
+  images,
+  css,
+  script,
+  adminTemplate,
+  adminCss,
+  configText,
+] = await Promise.all([
+  read("src/menu/page.html"),
+  read("src/data/site.json"),
+  read("src/data/menu.json"),
+  readdir(new URL("img/", root)),
+  read("styles/menu.css"),
+  read("scripts/menu.js"),
+  read("src/admin/page.html"),
+  read("styles/admin.css"),
+  read("config/public.json"),
 ]);
-const assetVersion = createHash('sha256').update(css).update(script).digest('hex').slice(0, 12);
-const output = renderMenuPage(template, JSON.parse(site), JSON.parse(menu), new Set(images.map((name) => `img/${name}`)), assetVersion);
+const config = validatePublicConfig(JSON.parse(configText));
+const configScript = `window.EASY_MENU_CONFIG = ${JSON.stringify(config)};\n`;
+async function bundle(entry) {
+  const result = await build({
+    absWorkingDir: fileURLToPath(root),
+    entryPoints: [entry],
+    bundle: true,
+    minify: true,
+    format: "iife",
+    platform: "browser",
+    target: "es2022",
+    write: false,
+    legalComments: "eof",
+  });
+  return result.outputFiles[0].text;
+}
+const [publicBundle, adminBundle] = await Promise.all([
+  bundle("src/public/live-menu.mjs"),
+  bundle("src/admin/app.mjs"),
+]);
+const version = (values) =>
+  createHash("sha256").update(values.join("")).digest("hex").slice(0, 12);
+const assetVersion = version([css, script, publicBundle, configScript]);
+const output = renderMenuPage(
+  template,
+  {
+    ...JSON.parse(siteText),
+    menuSource: config.supabaseUrl ? "live" : "static",
+  },
+  JSON.parse(menuText),
+  new Set(images.map((name) => `img/${name}`)),
+  assetVersion,
+);
+const adminOutput = adminTemplate.replaceAll(
+  "{{assetVersion}}",
+  version([adminCss, adminBundle, configScript]),
+);
+const generated = {
+  "index.html": output,
+  "admin/index.html": adminOutput,
+  "config.js": configScript,
+  "scripts/menu-data.bundle.js": publicBundle,
+  "scripts/admin.bundle.js": adminBundle,
+};
 
-if (process.argv.includes('--check')) {
-  if (await read('index.html') !== output) {
-    throw new Error('index.html is outdated. Run npm run build.');
+if (process.argv.includes("--check")) {
+  for (const [path, content] of Object.entries(generated)) {
+    if ((await read(path)) !== content)
+      throw new Error(`${path} is outdated. Run npm run build.`);
   }
-  console.log('index.html is up to date.');
+  console.log("Generated site and admin files are up to date.");
 } else {
+  await mkdir(new URL("admin/", root), { recursive: true });
+  await Promise.all(
+    Object.entries(generated).map(([path, content]) =>
+      writeFile(new URL(path, root), content),
+    ),
+  );
   await Promise.all([
-    writeFile(new URL('index.html', root), output),
-    writeFile(new URL('.nojekyll', root), ''),
-    rm(new URL('2/', root), { recursive: true, force: true }),
-    rm(new URL('Easy_menu.html', root), { force: true }),
+    writeFile(new URL(".nojekyll", root), ""),
+    rm(new URL("2/", root), { recursive: true, force: true }),
+    rm(new URL("Easy_menu.html", root), { force: true }),
   ]);
-  const destination = new URL('dist/', root);
+  const destination = new URL("dist/", root);
   await rm(destination, { recursive: true, force: true });
+  await Promise.all(
+    ["scripts/", "styles/", "admin/"].map((path) =>
+      mkdir(new URL(path, destination), { recursive: true }),
+    ),
+  );
   await Promise.all([
-    mkdir(new URL('scripts/', destination), { recursive: true }),
-    mkdir(new URL('styles/', destination), { recursive: true }),
+    ...Object.entries(generated).map(([path, content]) =>
+      writeFile(new URL(path, destination), content),
+    ),
+    writeFile(new URL(".nojekyll", destination), ""),
+    cp(new URL("THIRD_PARTY_NOTICES.txt", root), new URL("THIRD_PARTY_NOTICES.txt", destination)),
+    cp(new URL("img/", root), new URL("img/", destination), {
+      recursive: true,
+    }),
+    ...["menu.css", "admin.css"].map((path) =>
+      cp(
+        new URL(`styles/${path}`, root),
+        new URL(`styles/${path}`, destination),
+      ),
+    ),
+    cp(
+      new URL("scripts/menu.js", root),
+      new URL("scripts/menu.js", destination),
+    ),
   ]);
-  await Promise.all([
-    writeFile(new URL('index.html', destination), output),
-    writeFile(new URL('.nojekyll', destination), ''),
-    cp(new URL('img/', root), new URL('img/', destination), { recursive: true }),
-    cp(new URL('styles/menu.css', root), new URL('styles/menu.css', destination)),
-    cp(new URL('scripts/menu.js', root), new URL('scripts/menu.js', destination)),
-  ]);
-  console.log('Built index.html and dist/ (GitHub Pages).');
+  console.log("Built the menu, admin panel and dist/ (GitHub Pages).");
 }

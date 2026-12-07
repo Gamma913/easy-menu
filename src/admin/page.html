@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Easy · Управление меню</title>
+    <link rel="stylesheet" href="../styles/admin.css?v={{assetVersion}}" />
+    <script src="../config.js?v={{assetVersion}}"></script>
+    <script src="../scripts/admin.bundle.js?v={{assetVersion}}" defer></script>
+  </head>
+  <body>
+    <header class="admin-header">
+      <a class="brand" href="../">Easy</a><span>Управление меню</span
+      ><a class="site-link" href="../" target="_blank" rel="noopener"
+        >Открыть сайт</a
+      ><button type="button" class="quiet" id="logout" hidden>Выйти</button>
+    </header>
+    <main class="admin-shell">
+      <p id="status" class="status" role="status" aria-live="polite">
+        Подключаемся…
+      </p>
+      <section id="setup" class="login-card" hidden>
+        <h1>Подключение ещё не настроено</h1>
+        <p>Админка будет доступна после завершения настройки проекта.</p>
+        <a href="../">Вернуться к меню</a>
+      </section>
+      <section id="login" class="login-card" hidden>
+        <h1>Вход в админку</h1>
+        <p>Войдите с аккаунтом администратора меню.</p>
+        <form id="login-form">
+          <label
+            >Почта<input
+              name="email"
+              type="email"
+              autocomplete="username"
+              required /></label
+          ><label
+            >Пароль<input
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+              minlength="6" /></label
+          ><button class="primary" type="submit">Войти</button>
+        </form>
+      </section>
+      <section id="workspace" hidden>
+        <div class="workspace-heading">
+          <div>
+            <h1>Блюда</h1>
+            <p id="summary"></p>
+          </div>
+          <div class="toolbar-actions">
+            <button class="quiet" type="button" id="refresh">Обновить</button
+            ><button class="primary" type="button" id="add-dish">
+              Добавить блюдо
+            </button>
+          </div>
+        </div>
+        <div class="filters">
+          <label class="search-label"
+            >Поиск<input
+              id="admin-search"
+              type="search"
+              placeholder="Название блюда" /></label
+          ><label
+            >Категория<select id="category-filter">
+              <option value="">Все категории</option>
+            </select></label
+          ><label
+            >Показать<select id="state-filter">
+              <option value="all">Все блюда</option>
+              <option value="visible">В меню</option>
+              <option value="hidden">Скрытые</option>
+              <option value="trash">Корзина</option>
+            </select></label
+          >
+        </div>
+        <p class="empty-list" id="empty-list" hidden>Блюд пока нет.</p>
+        <div id="dish-list" class="admin-grid"></div>
+      </section>
+    </main>
+    <dialog id="editor" aria-labelledby="editor-title">
+      <form id="dish-form">
+        <div class="dialog-heading">
+          <h2 id="editor-title">Блюдо</h2>
+          <button
+            class="quiet"
+            type="button"
+            data-close
+            aria-label="Закрыть редактор"
+          >
+            ×
+          </button>
+        </div>
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+        <label
+          >Название<input
+            name="name"
+            required
+            maxlength="160"
+            autocomplete="off"
+        /></label>
+        <div class="form-columns">
+          <label>Категория<select name="category_id" required></select></label
+          ><label
+            >Цена, ₽<input
+              name="price"
+              type="text"
+              inputmode="decimal"
+              placeholder="Не указана"
+              maxlength="10"
+          /></label>
+        </div>
+        <label
+          >Описание<textarea
+            name="description"
+            rows="3"
+            maxlength="2000"
+            placeholder="Состав, вес или особенности блюда"
+          ></textarea>
+        </label>
+        <div class="photo-editor">
+          <img id="photo-preview" alt="Фотография блюда" hidden />
+          <div>
+            <label
+              >Фотография<input
+                id="photo-file"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+            /></label>
+            <p class="hint">JPG, PNG или WebP, до 5 МБ.</p>
+            <label class="checkbox"
+              ><input name="remove_photo" type="checkbox" />Убрать
+              фотографию</label
+            >
+          </div>
+        </div>
+        <div class="form-columns">
+          <label
+            >Порядок в категории<input
+              name="sort_order"
+              type="number"
+              min="0"
+              max="100000"
+              step="1"
+              required
+              value="0" /></label
+          ><label class="checkbox"
+            ><input name="is_visible" type="checkbox" checked />Показывать в
+            меню</label
+          >
+        </div>
+        <div class="dialog-actions">
+          <button class="quiet" type="button" data-close>Отмена</button
+          ><button class="primary" id="save-dish" type="submit">
+            Сохранить
+          </button>
+        </div>
+      </form>
+    </dialog>
+    <noscript
+      ><p class="admin-shell">
+        Для работы админки включите JavaScript.
+      </p></noscript
+    >
+  </body>
+</html>

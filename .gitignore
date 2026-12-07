@@ -38,3 +38,8 @@ google-services.json
 dist/
 node_modules/
 .DS_Store
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
