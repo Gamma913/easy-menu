@@ -1,6 +1,7 @@
 import { getClient, imageUrl, check } from "../backend/client.mjs";
 import { validateDish, formatPrice } from "../backend/dish.mjs";
 import { escapeHtml as html } from "../html.mjs";
+import { setupEditorControls } from "./editor-controls.mjs";
 
 const assetBase = new URL("../", document.currentScript.src);
 const $ = (selector) => document.querySelector(selector);
@@ -14,8 +15,13 @@ let client,
   editing = null,
   saving = false,
   dirty = false,
-  previewUrl = null,
   authGeneration = 0;
+const editorControls = setupEditorControls({
+  form,
+  onChange: () => { dirty = true; },
+  onError: formError,
+  isBusy: () => saving,
+});
 
 function message(text, error = false) {
   status.textContent = text;
@@ -154,15 +160,10 @@ async function openSession(session) {
   }
 }
 
-function releasePreview() {
-  if (previewUrl) URL.revokeObjectURL(previewUrl);
-  previewUrl = null;
-}
 function showEditor(dish = null) {
   draftId = dish?.id || crypto.randomUUID();
   editing = dish ? { ...dish } : null;
   dirty = false;
-  releasePreview();
   form.reset();
   form.elements.category_id.innerHTML = options();
   form.elements.name.value = dish?.name || "";
@@ -189,12 +190,11 @@ function showEditor(dish = null) {
     );
   form.elements.is_visible.checked = dish?.is_visible ?? true;
   const photo = imageUrl(client, dish?.image_path, assetBase);
-  $("#photo-preview").hidden = !photo;
-  if (photo) $("#photo-preview").src = photo;
-  else $("#photo-preview").removeAttribute("src");
+  editorControls.reset(photo);
   $("#form-error").hidden = true;
   $("#editor-title").textContent = dish ? "Изменить блюдо" : "Новое блюдо";
   dialog.showModal();
+  $(".dialog-body").scrollTop = 0;
 }
 function closeEditor() {
   if (
@@ -204,10 +204,7 @@ function closeEditor() {
     return;
   dialog.close();
 }
-dialog.addEventListener("close", releasePreview);
-$("#photo-preview").addEventListener("error", () => {
-  $("#photo-preview").hidden = true;
-});
+dialog.addEventListener("close", editorControls.releasePreview);
 dialog.addEventListener("cancel", (event) => {
   event.preventDefault();
   closeEditor();
@@ -217,30 +214,6 @@ document
   .forEach((button) => button.addEventListener("click", closeEditor));
 form.addEventListener("input", () => {
   dirty = true;
-});
-$("#photo-file").addEventListener("change", () => {
-  releasePreview();
-  const file = $("#photo-file").files[0];
-  if (!file) return;
-  if (
-    !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
-    file.size > 5 * 1024 * 1024
-  ) {
-    formError(new Error("Выберите JPG, PNG или WebP размером до 5 МБ."));
-    $("#photo-file").value = "";
-    return;
-  }
-  form.elements.remove_photo.checked = false;
-  previewUrl = URL.createObjectURL(file);
-  $("#photo-preview").src = previewUrl;
-  $("#photo-preview").hidden = false;
-});
-form.elements.remove_photo.addEventListener("change", () => {
-  if (form.elements.remove_photo.checked) {
-    $("#photo-file").value = "";
-    releasePreview();
-    $("#photo-preview").hidden = true;
-  }
 });
 
 async function preparePhoto(file) {
@@ -293,7 +266,7 @@ form.addEventListener("submit", async (event) => {
       sort_order: form.elements.sort_order.value,
       is_visible: form.elements.is_visible.checked,
     });
-    const file = $("#photo-file").files[0];
+    const file = editorControls.getPhoto();
     let path = form.elements.remove_photo.checked
       ? null
       : editing?.image_path || null;
@@ -373,6 +346,7 @@ form.addEventListener("submit", async (event) => {
     [...form.elements].forEach((element) => {
       element.disabled = false;
     });
+    editorControls.syncOrder();
     $("#save-dish").textContent = "Сохранить";
   }
 });
