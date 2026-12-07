@@ -33,3 +33,8 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Static site build and local tooling
+dist/
+node_modules/
+.DS_Store
