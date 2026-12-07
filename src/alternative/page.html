@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f1f4ee" />
+    <meta
+      name="description"
+      content="Меню Easy. Супы, боулы, горячие блюда, салаты и закуски. Заказ и доставка по телефону."
+    />
+    <title>Easy · Меню на каждый день</title>
+    <link
+      rel="stylesheet"
+      href="../styles/alternative-fonts.css?v={{assetVersion}}"
+    />
+    <link
+      rel="stylesheet"
+      href="../styles/alternative.css?v={{assetVersion}}"
+    />
+    <script
+      src="../scripts/menu-alternative.js?v={{assetVersion}}"
+      defer
+    ></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#menu">Перейти к меню</a>
+    <header class="site-header shell">
+      <a class="brand" href="./" aria-label="Easy, главная"
+        ><span class="wordmark">{{brand}}<span>.</span></span
+        ><span class="brand-description">{{tagline}}</span></a
+      >
+      <nav class="header-nav" aria-label="Основная навигация">
+        <a href="#menu">Меню</a><a href="#order">Заказ и доставка</a>
+      </nav>
+      <div class="header-contact">
+        <span>{{hours}}</span><a href="tel:{{phone}}">{{phoneDisplay}}</a>
+      </div>
+    </header>
+    <main class="shell" id="menu">
+      <div class="menu-intro">
+        <div>
+          <p class="eyebrow">Кухня на каждый день</p>
+          <h1>Что на обед?</h1>
+        </div>
+        <p class="intro-note">
+          {{dishCount}} блюд в {{categoryCount}} разделах. <br />Выберите блюда,
+          заказ примем по телефону.
+        </p>
+      </div>
+      <div class="menu-layout">
+        <aside
+          class="menu-sidebar"
+          aria-label="Навигация по меню"
+          hidden
+          data-search-controls
+        >
+          <p class="sidebar-label">Разделы меню</p>
+          <div
+            class="category-scroll"
+            role="group"
+            aria-label="Выбрать категорию блюд"
+          >
+            <button
+              class="category-button is-active"
+              type="button"
+              data-category="all"
+              aria-pressed="true"
+            >
+              <span>Всё меню</span
+              ><span class="category-count">{{dishCount}}</span>
+            </button>
+            {{categoryFilters}}
+          </div>
+          <p class="sidebar-note">
+            {{hours}}<br />Наличие и стоимость уточняйте при заказе.
+          </p>
+        </aside>
+        <div class="menu-content">
+          <div class="search-wrap" hidden data-search-controls>
+            <label class="visually-hidden" for="dish-search">Поиск блюда</label>
+            <div class="search-field">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                aria-hidden="true"
+              >
+                <circle cx="10.8" cy="10.8" r="6.8" />
+                <path d="m16 16 5 5" /></svg
+              ><input
+                id="dish-search"
+                type="search"
+                placeholder="Найти блюдо в меню"
+                autocomplete="off"
+              /><button
+                type="button"
+                class="search-clear"
+                aria-label="Очистить поиск"
+                hidden
+              >
+                ×
+              </button>
+            </div>
+          </div>
+          <p class="search-status" role="status" aria-live="polite" hidden></p>
+          <div class="menu-sections">{{menuSections}}</div>
+          <div class="empty-state" hidden>
+            <h2>Такого блюда нет в меню</h2>
+            <p>Попробуйте другое название или посмотрите все разделы.</p>
+            <button class="button" type="button" data-reset>
+              Показать всё меню
+            </button>
+          </div>
+        </div>
+      </div>
+      <section class="order-panel" id="order" aria-labelledby="order-title">
+        <div>
+          <p class="eyebrow">Заказ и доставка</p>
+          <h2 id="order-title">Выбрали? Позвоните нам.</h2>
+          <p>Уточним наличие блюд, стоимость и условия доставки.</p>
+        </div>
+        <div class="order-contact">
+          <a class="button" href="tel:{{phone}}">{{phoneDisplay}}</a
+          ><span>{{hours}}</span>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer shell">
+      <span>{{brand}} · {{footerMessage}}</span><a href="../">Основное меню</a>
+    </footer>
+  </body>
+</html>

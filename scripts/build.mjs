@@ -2,17 +2,20 @@ import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { renderPage } from '../src/render-page.mjs';
 import { renderVersionTwo } from '../src/v2/render.mjs';
+import { renderAlternative } from '../src/alternative/render.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFile(new URL(path, root), 'utf8');
-const [template, site, menu, templateV2, images, cssV2, scriptV2] = await Promise.all([
+const [template, site, menu, templateV2, images, cssV2, scriptV2, templateAlternative, cssAlternative, scriptAlternative, fontCss] = await Promise.all([
   read('src/templates/page.html'), read('src/data/site.json'), read('src/data/menu.json'),
   read('src/v2/page.html'), readdir(new URL('img/', root)),
   read('styles/v2.css'), read('scripts/menu-v2.js'),
+  read('src/alternative/page.html'), read('styles/alternative.css'), read('scripts/menu-alternative.js'), read('styles/alternative-fonts.css'),
 ]);
 const output = renderPage(template, JSON.parse(site), JSON.parse(menu));
 const assetVersion = createHash('sha256').update(cssV2).update(scriptV2).digest('hex').slice(0, 12);
-const outputV2 = renderVersionTwo(templateV2, JSON.parse(site), JSON.parse(menu), new Set(images.map((name) => `img/${name}`)), assetVersion);
+const alternativeVersion = createHash('sha256').update(cssAlternative).update(scriptAlternative).update(fontCss).digest('hex').slice(0, 12);
+const outputV2 = renderAlternative(templateAlternative, JSON.parse(site), JSON.parse(menu), new Set(images.map((name) => `img/${name}`)), alternativeVersion);
 const outputPrimary = renderVersionTwo(templateV2, JSON.parse(site), JSON.parse(menu), new Set(images.map((name) => `img/${name}`)), assetVersion, './');
 
 if (process.argv.includes('--check')) {
@@ -45,8 +48,10 @@ if (process.argv.includes('--check')) {
     writeFile(new URL('.nojekyll', destination), ''),
     cp(new URL('styles/', root), new URL('styles/', destination), { recursive: true }),
     cp(new URL('img/', root), new URL('img/', destination), { recursive: true }),
+    cp(new URL('fonts/', root), new URL('fonts/', destination), { recursive: true }),
     cp(new URL('scripts/image-fallback.js', root), new URL('scripts/image-fallback.js', destination)),
     cp(new URL('scripts/menu-v2.js', root), new URL('scripts/menu-v2.js', destination)),
+    cp(new URL('scripts/menu-alternative.js', root), new URL('scripts/menu-alternative.js', destination)),
   ]);
   console.log('Built both menu versions and dist/ (GitHub Pages).');
 }
