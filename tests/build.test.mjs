@@ -20,18 +20,33 @@ test('build publishes only site assets, supports project URLs and rejects stale 
     run();
     const dist = join(temporary, 'dist');
     assert.deepEqual((await readdir(dist)).sort(), [
-      '.nojekyll', 'Easy_menu.html', 'img', 'index.html', 'scripts', 'styles',
+      '.nojekyll', '2', 'Easy_menu.html', 'img', 'index.html', 'scripts', 'styles',
     ]);
-    assert.deepEqual(await readdir(join(dist, 'scripts')), ['image-fallback.js']);
+    assert.deepEqual((await readdir(join(dist, 'scripts'))).sort(), ['image-fallback.js', 'menu-v2.js']);
     const page = await readFile(join(dist, 'index.html'), 'utf8');
     assert.equal(page, await readFile(join(dist, 'Easy_menu.html'), 'utf8'));
     assert.equal(page, await readFile(join(temporary, 'Easy_menu.html'), 'utf8'));
+    assert.equal(page, await readFile(join(temporary, 'index.html'), 'utf8'));
+    assert.equal(await readFile(join(temporary, '.nojekyll'), 'utf8'), '');
+    assert.ok(!page.includes('CI and Pages'));
+    const versionTwo = await readFile(join(dist, '2/index.html'), 'utf8');
+    assert.equal(versionTwo, await readFile(join(temporary, '2/index.html'), 'utf8'));
+    assert.notEqual(page, versionTwo);
+    assert.ok(versionTwo.includes('../styles/v2.css'));
+    assert.ok(versionTwo.includes('../scripts/menu-v2.js'));
+    assert.ok(versionTwo.includes('../Easy_menu.html'));
     for (const asset of ['styles/menu.css', 'scripts/image-fallback.js', 'img/1.jpg']) {
       assert.ok(page.includes(`"${asset}"`));
       assert.equal(new URL(asset, 'https://gamma913.github.io/easy-menu/').pathname, `/easy-menu/${asset}`);
       assert.ok((await readFile(join(dist, asset))).length > 0);
     }
     run('--check');
+    await writeFile(join(temporary, 'index.html'), 'outdated');
+    assert.throws(() => run('--check'), /outdated/);
+    run();
+    await writeFile(join(temporary, '2/index.html'), 'outdated');
+    assert.throws(() => run('--check'), /outdated/);
+    run();
     await writeFile(join(temporary, 'Easy_menu.html'), 'outdated');
     assert.throws(() => run('--check'), /outdated/);
     await writeFile(join(dist, 'stale.txt'), 'old artifact');

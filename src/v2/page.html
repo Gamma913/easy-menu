@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f3eb" />
+    <meta
+      name="description"
+      content="Easy — супы, боулы, горячие блюда и салаты. Выберите любимое в меню и позвоните нам для заказа."
+    />
+    <title>Easy — вкусно быть собой</title>
+    <link rel="stylesheet" href="../styles/v2.css" />
+    <script src="../scripts/menu-v2.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#menu">Перейти к меню</a>
+    <header class="site-header shell">
+      <a class="wordmark" href="./" aria-label="Easy — главная"
+        >{{brand}}<span class="wordmark-dot">✳</span></a
+      >
+      <span class="brand-note">Еда на каждый день.<br />И на любой вкус.</span>
+      <nav class="header-nav" aria-label="Основная навигация">
+        <a href="#menu">Наше меню</a><a href="#order">Как заказать</a>
+      </nav>
+      <a class="header-phone" href="tel:{{phone}}"
+        ><svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          aria-hidden="true"
+        >
+          <path
+            d="m7 3 3 5-2 2a14 14 0 0 0 6 6l2-2 5 3c-1 6-7 5-12 0S3 4 7 3Z"
+          /></svg
+        ><span>{{phoneDisplay}}</span></a
+      >
+    </header>
+
+    <main>
+      <section class="hero shell" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">
+            <span class="small-star" aria-hidden="true">✳</span> Просто. Вкусно.
+            Быстро.
+          </p>
+          <h1 id="hero-title">
+            Твой день.<br />Твой ритм.<br />Твоя <em>еда.</em>
+          </h1>
+          <p class="hero-description">
+            Знакомые вкусы и новые любимые блюда.<br />Для обеда между делами и
+            ужина без суеты.
+          </p>
+          <a class="button button-primary" href="#menu"
+            >Выбрать что-нибудь вкусное</a
+          >
+          <div class="hero-hours">
+            <span aria-hidden="true">◷</span> {{hours}}
+          </div>
+        </div>
+        <div class="hero-art">
+          <div class="hero-circle">
+            <img
+              src="../img/7.jpg"
+              alt="Боул с курицей терияки и рисом"
+              width="1464"
+              height="1126"
+              fetchpriority="high"
+            />
+          </div>
+          <span class="hero-orbit" aria-hidden="true"></span>
+          <span class="hero-star" aria-hidden="true">✳</span>
+          <div class="handwritten" aria-hidden="true">
+            всё, что любишь,<br />в одной тарелке
+          </div>
+          <a class="hero-caption" href="#боулы"
+            ><span class="caption-icon" aria-hidden="true">✳</span
+            ><span
+              ><small>Знакомься, твой обед</small
+              ><strong>Боул с курицей терияки</strong></span
+            ></a
+          >
+        </div>
+      </section>
+
+      <div class="brand-strip" aria-hidden="true">
+        <div class="shell">
+          <span>Хорошая еда</span><b>✳</b><span>Хорошее настроение</span><b>✳</b
+          ><span>Всё easy</span><b>✳</b>
+        </div>
+      </div>
+
+      <section class="menu shell" id="menu" aria-labelledby="menu-title">
+        <div class="menu-intro">
+          <div>
+            <p class="eyebrow">Время подкрепиться</p>
+            <h2 id="menu-title">На что ты<br /><em>сегодня настроен?</em></h2>
+          </div>
+          <div class="search-wrap" hidden data-search-controls>
+            <label for="dish-search">Найди своё любимое</label>
+            <div class="search-field">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                aria-hidden="true"
+              >
+                <circle cx="10.8" cy="10.8" r="6.8" />
+                <path d="m16 16 5 5" /></svg
+              ><input
+                id="dish-search"
+                type="search"
+                placeholder="Например, курица или боул"
+                autocomplete="off"
+              /><button
+                type="button"
+                class="search-clear"
+                aria-label="Очистить поиск"
+                hidden
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="category-bar" hidden data-search-controls>
+          <div
+            class="category-scroll"
+            role="group"
+            aria-label="Выбрать категорию блюд"
+          >
+            <button
+              class="category-button is-active"
+              type="button"
+              data-category="all"
+              aria-pressed="true"
+            >
+              Всё меню
+            </button>
+            {{categoryFilters}}
+          </div>
+        </div>
+        <p class="search-status" role="status" aria-live="polite" hidden></p>
+        <div class="menu-sections">{{menuSections}}</div>
+        <div class="empty-state" hidden>
+          <span aria-hidden="true">✳</span>
+          <h3>Пока ничего не нашлось</h3>
+          <p>Попробуй другое название или посмотри всё меню.</p>
+          <button class="button button-primary" type="button" data-reset>
+            Показать всё меню
+          </button>
+        </div>
+      </section>
+
+      <section
+        class="order-section shell"
+        id="order"
+        aria-labelledby="order-title"
+      >
+        <div class="order-card">
+          <span class="order-star" aria-hidden="true">✳</span>
+          <div class="order-copy">
+            <p class="eyebrow">От выбора до обеда — один звонок</p>
+            <h2 id="order-title">Ну что,<br /><em>поедим?</em></h2>
+            <p>
+              Выбирай блюда и звони нам.<br />Уточним наличие, стоимость и
+              условия доставки.
+            </p>
+          </div>
+          <div class="order-contact">
+            <a href="tel:{{phone}}" class="order-number">{{phoneDisplay}}</a
+            ><span>{{hours}}</span
+            ><a class="button button-light" href="tel:{{phone}}"
+              >Позвонить и заказать</a
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="site-footer shell">
+      <a class="wordmark" href="./"
+        >{{brand}}<span class="wordmark-dot">✳</span></a
+      >
+      <p>Просто еда.<br />Просто хороший день.</p>
+      <a class="previous-version" href="../Easy_menu.html"
+        >Классическая версия меню</a
+      ><span class="footer-signoff">С аппетитом, Easy</span>
+    </footer>
+  </body>
+</html>
