@@ -9,7 +9,7 @@ test('build publishes only site assets, supports project URLs and rejects stale 
   const temporary = await mkdtemp(join(tmpdir(), 'easy-menu-build-'));
   try {
     const root = new URL('../', import.meta.url);
-    for (const directory of ['src', 'scripts', 'styles', 'fonts']) {
+    for (const directory of ['src', 'scripts', 'styles']) {
       await cp(new URL(`${directory}/`, root), join(temporary, directory), { recursive: true });
     }
     await mkdir(join(temporary, 'img'));
@@ -20,9 +20,9 @@ test('build publishes only site assets, supports project URLs and rejects stale 
     run();
     const dist = join(temporary, 'dist');
     assert.deepEqual((await readdir(dist)).sort(), [
-      '.nojekyll', '2', 'Easy_menu.html', 'fonts', 'img', 'index.html', 'scripts', 'styles',
+      '.nojekyll', '2', 'Easy_menu.html', 'img', 'index.html', 'scripts', 'styles',
     ]);
-    assert.deepEqual((await readdir(join(dist, 'scripts'))).sort(), ['image-fallback.js', 'menu-alternative.js', 'menu-v2.js']);
+    assert.deepEqual((await readdir(join(dist, 'scripts'))).sort(), ['image-fallback.js', 'menu-v2.js']);
     const page = await readFile(join(dist, 'index.html'), 'utf8');
     const legacy = await readFile(join(dist, 'Easy_menu.html'), 'utf8');
     assert.equal(legacy, await readFile(join(temporary, 'Easy_menu.html'), 'utf8'));
@@ -34,14 +34,11 @@ test('build publishes only site assets, supports project URLs and rejects stale 
     assert.ok(!page.includes('CI and Pages'));
     const versionTwo = await readFile(join(dist, '2/index.html'), 'utf8');
     assert.equal(versionTwo, await readFile(join(temporary, '2/index.html'), 'utf8'));
-    assert.notEqual(page, versionTwo);
+    assert.equal(page, versionTwo.replaceAll('="../', '="./'));
     assert.ok(page.includes('./Easy_menu.html'));
-    assert.ok(versionTwo.includes('../styles/alternative.css'));
-    assert.ok(versionTwo.includes('../scripts/menu-alternative.js'));
-    assert.ok(versionTwo.includes('href="../"'));
-    assert.ok(versionTwo.includes('Что на обед?'));
-    assert.equal((versionTwo.match(/data-name=/g) || []).length, 56);
-    assert.ok((await readFile(join(dist, 'fonts/alternative/golos-text-cyrillic.woff2'))).length > 0);
+    assert.ok(versionTwo.includes('../styles/v2.css'));
+    assert.ok(versionTwo.includes('../scripts/menu-v2.js'));
+    assert.ok(versionTwo.includes('../Easy_menu.html'));
     for (const asset of ['styles/v2.css', 'scripts/menu-v2.js', 'img/1.jpg']) {
       assert.ok(page.includes(`"./${asset}`));
       assert.equal(new URL(asset, 'https://gamma913.github.io/easy-menu/').pathname, `/easy-menu/${asset}`);
