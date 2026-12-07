@@ -6,6 +6,11 @@ function renderDish(item, availableImages, assetPrefix) {
     Boolean(item.photo_url) || availableImages.has(item.image);
   const imageNumber = Number(item.image.match(/(\d+)\.jpg$/)?.[1]);
   const bowlClass = imageNumber === 7 ? " dish-photo--bowl" : "";
+  const details = [
+    `<h3>${html(item.name)}</h3>`,
+    item.description ? `<p class="dish-description">${html(item.description)}</p>` : '',
+    item.price_kopecks !== null && item.price_kopecks !== undefined ? `<p class="dish-price">${html(formatPrice(item.price_kopecks))}</p>` : '',
+  ].filter(Boolean).join('\n            ');
   return `        <article class="dish" data-name="${html(item.name)}">
           <div class="dish-photo${bowlClass}">
 ${imageExists ? `            <img src="${html(item.photo_url || assetPrefix + item.image)}" alt="${html(item.name)}" loading="lazy" width="640" height="480">` : ""}
@@ -15,9 +20,7 @@ ${imageExists ? `            <img src="${html(item.photo_url || assetPrefix + it
             </div>
           </div>
           <div class="dish-info">
-            <h3>${html(item.name)}</h3>
-            ${item.description ? `<p class="dish-description">${html(item.description)}</p>` : ""}
-            ${item.price_kopecks !== null && item.price_kopecks !== undefined ? `<p class="dish-price">${html(formatPrice(item.price_kopecks))}</p>` : ""}
+            ${details}
           </div>
         </article>`;
 }
