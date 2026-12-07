@@ -8,11 +8,14 @@ const template = await read("../src/v2/page.html");
 const menu = JSON.parse(await read("../src/data/menu.json"));
 const site = JSON.parse(await read("../src/data/site.json"));
 
-test("version two keeps all menu items and renders photos only when present", () => {
+test("version two keeps photo space for every dish and skips unavailable image requests", () => {
   const page = renderVersionTwo(template, site, menu, new Set(["img/1.jpg"]));
   assert.equal((page.match(/data-name=/g) || []).length, 56);
   assert.equal((page.match(/loading="lazy"/g) || []).length, 1);
-  assert.equal((page.match(/class="dish dish--text"/g) || []).length, 55);
+  assert.equal((page.match(/class="dish-photo/g) || []).length, 56);
+  assert.equal((page.match(/class="dish-placeholder"/g) || []).length, 56);
+  assert.equal((page.match(/class="dish-placeholder" hidden/g) || []).length, 1);
+  assert.ok(!page.includes('src="../img/2.jpg"'));
   assert.ok(page.includes('href="../Easy_menu.html"'));
   assert.ok(!page.includes("{{"));
   for (const category of menu) {

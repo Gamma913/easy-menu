@@ -270,13 +270,20 @@ h1 {
   font-weight: 550;
   line-height: 1.5;
 }
-.dish--text {
+.dish-placeholder {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  min-height: 88px;
+  justify-content: center;
+  gap: 10px;
+  height: 100%;
+  color: #777e74;
+  font-size: 12px;
 }
-.dish--text .dish-info {
-  padding-block: 18px;
+.dish-placeholder svg {
+  width: 58px;
+  height: 58px;
+  color: #a4ad9e;
 }
 .empty-state {
   padding: 36px 16px 54px;
@@ -418,11 +425,13 @@ h1 {
     font-size: 14px;
     line-height: 1.5;
   }
-  .dish--text {
-    min-height: 83px;
+  .dish-placeholder {
+    gap: 7px;
+    font-size: 11px;
   }
-  .dish--text .dish-info {
-    padding-block: 14px;
+  .dish-placeholder svg {
+    width: 46px;
+    height: 46px;
   }
   .menu-section {
     margin-bottom: 28px;

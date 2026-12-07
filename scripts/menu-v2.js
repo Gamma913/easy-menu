@@ -74,8 +74,8 @@
   });
   document.querySelectorAll(".dish-photo img").forEach((image) => {
     const fallback = () => {
-      image.closest(".dish").classList.add("dish--text");
-      image.parentElement.hidden = true;
+      image.hidden = true;
+      image.nextElementSibling.hidden = false;
     };
     image.addEventListener("error", fallback);
     if (image.complete && !image.naturalWidth) fallback();
