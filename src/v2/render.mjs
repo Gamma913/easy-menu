@@ -12,8 +12,9 @@ ${imageExists ? `          <div class="dish-photo${bowlClass}"><img src="../${ht
         </article>`;
 }
 
-export function renderVersionTwo(template, site, categories, availableImages) {
+export function renderVersionTwo(template, site, categories, availableImages, assetVersion = 'dev') {
   const values = {
+    assetVersion: html(assetVersion),
     ...Object.fromEntries(
       Object.entries(site).map(([key, value]) => [key, html(value)]),
     ),

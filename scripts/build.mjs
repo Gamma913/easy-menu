@@ -1,15 +1,18 @@
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { renderPage } from '../src/render-page.mjs';
 import { renderVersionTwo } from '../src/v2/render.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFile(new URL(path, root), 'utf8');
-const [template, site, menu, templateV2, images] = await Promise.all([
+const [template, site, menu, templateV2, images, cssV2, scriptV2] = await Promise.all([
   read('src/templates/page.html'), read('src/data/site.json'), read('src/data/menu.json'),
   read('src/v2/page.html'), readdir(new URL('img/', root)),
+  read('styles/v2.css'), read('scripts/menu-v2.js'),
 ]);
 const output = renderPage(template, JSON.parse(site), JSON.parse(menu));
-const outputV2 = renderVersionTwo(templateV2, JSON.parse(site), JSON.parse(menu), new Set(images.map((name) => `img/${name}`)));
+const assetVersion = createHash('sha256').update(cssV2).update(scriptV2).digest('hex').slice(0, 12);
+const outputV2 = renderVersionTwo(templateV2, JSON.parse(site), JSON.parse(menu), new Set(images.map((name) => `img/${name}`)), assetVersion);
 
 if (process.argv.includes('--check')) {
   if (await read('index.html') !== output) {
