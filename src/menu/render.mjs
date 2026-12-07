@@ -18,7 +18,7 @@ ${imageExists ? `            <img src="${html(assetPrefix)}${html(item.image)}" 
         </article>`;
 }
 
-export function renderVersionTwo(template, site, categories, availableImages, assetVersion = 'dev', assetPrefix = '../') {
+export function renderMenuPage(template, site, categories, availableImages, assetVersion = 'dev', assetPrefix = './') {
   const values = {
     assetVersion: html(assetVersion),
     assetPrefix: html(assetPrefix),
@@ -46,7 +46,7 @@ ${category.items.map((item) => renderDish(item, availableImages, assetPrefix)).j
   };
   return template.replace(/\{\{(\w+)\}\}/g, (_, key) => {
     if (!Object.hasOwn(values, key))
-      throw new Error(`Unknown v2 template field: ${key}`);
+      throw new Error(`Unknown menu template field: ${key}`);
     return values[key];
   });
 }

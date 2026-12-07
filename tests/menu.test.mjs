@@ -1,66 +1,48 @@
-import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import test from 'node:test';
-import vm from 'node:vm';
-import { renderPage } from '../src/render-page.mjs';
-import { renderCard } from '../src/components/menu.mjs';
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import { renderMenuPage } from "../src/menu/render.mjs";
 
-const root = new URL('../', import.meta.url);
-const read = (path) => readFile(new URL(path, root), 'utf8');
-const menu = JSON.parse(await read('src/data/menu.json'));
-const site = JSON.parse(await read('src/data/site.json'));
-const template = await read('src/templates/page.html');
+const read = (path) => readFile(new URL(path, import.meta.url), "utf8");
+const template = await read("../src/menu/page.html");
+const menu = JSON.parse(await read("../src/data/menu.json"));
+const site = JSON.parse(await read("../src/data/site.json"));
 
-test('every category has a unique anchor and every dish renders in order', () => {
-  const page = renderPage(template, site, menu);
-  assert.equal(new Set(menu.map(({ id }) => id)).size, menu.length);
-  let previousPosition = -1;
-
+test("menu keeps photo space for every dish and skips unavailable image requests", () => {
+  const page = renderMenuPage(template, site, menu, new Set(["img/1.jpg"]));
+  assert.equal((page.match(/data-name=/g) || []).length, 56);
+  assert.equal((page.match(/loading="lazy"/g) || []).length, 1);
+  assert.equal((page.match(/class="dish-photo/g) || []).length, 56);
+  assert.equal((page.match(/class="dish-placeholder"/g) || []).length, 56);
+  assert.equal((page.match(/class="dish-placeholder" hidden/g) || []).length, 1);
+  assert.ok(!page.includes('src="./img/2.jpg"'));
+  assert.ok(!page.includes('Easy_menu.html'));
+  assert.ok(!page.includes("{{"));
   for (const category of menu) {
-    assert.match(category.color, /^#[\da-f]{6}$/i);
-    assert.ok(page.includes(`href="#${category.id}"`));
     assert.ok(page.includes(`id="${category.id}"`));
-    for (const item of category.items) {
-      const position = page.indexOf(`<h3>${item.name}</h3>`);
-      assert.ok(position > previousPosition, `${item.name} should render in menu order`);
-      previousPosition = position;
-    }
+    for (const item of category.items)
+      assert.ok(page.includes(`data-name="${item.name}"`));
   }
-  assert.equal((page.match(/class="card"/g) || []).length, menu.flatMap(({ items }) => items).length);
-  assert.ok(!page.includes('{{'));
-  assert.ok(!page.includes('onerror='));
 });
 
-test('rendering escapes data in text and attributes', () => {
-  const card = renderCard({ name: '<script>"&', image: '" onerror="bad' }, '<svg>');
-  assert.ok(card.includes('&lt;script&gt;&quot;&amp;'));
-  assert.ok(card.includes('src="&quot; onerror=&quot;bad"'));
-  assert.ok(card.includes('&lt;svg&gt;'));
-  const page = renderPage('{{brand}} {{menu}}', { brand: '<img>' }, []);
-  assert.equal(page, '&lt;img&gt; ');
-  assert.throws(() => renderPage('{{missing}}', {}, []), /Unknown template field/);
-});
-
-test('photo fallback handles cached failures and later errors while keeping loaded photos', async () => {
-  function image(complete, naturalWidth) {
-    return {
-      complete, naturalWidth, hidden: false,
-      nextElementSibling: { hidden: true },
-      addEventListener(event, callback) { this[event] = callback; },
-    };
-  }
-  const loaded = image(true, 400);
-  const cachedFailure = image(true, 0);
-  const pending = image(false, 0);
-  vm.runInNewContext(await read('scripts/image-fallback.js'), {
-    document: { querySelectorAll: () => [loaded, cachedFailure, pending] },
-  });
-  assert.equal(loaded.hidden, false);
-  assert.equal(loaded.nextElementSibling.hidden, true);
-  assert.equal(cachedFailure.hidden, true);
-  assert.equal(cachedFailure.nextElementSibling.hidden, false);
-  assert.equal(pending.hidden, false);
-  pending.error();
-  assert.equal(pending.hidden, true);
-  assert.equal(pending.nextElementSibling.hidden, false);
+test("menu escapes data and rejects unknown template fields", () => {
+  const categories = [
+    {
+      id: "test",
+      name: "<food>",
+      items: [{ name: '<img>"', image: "img/test.jpg" }],
+    },
+  ];
+  const page = renderMenuPage(
+    template,
+    site,
+    categories,
+    new Set(["img/test.jpg"]),
+  );
+  assert.ok(page.includes("&lt;food&gt;"));
+  assert.ok(page.includes('data-name="&lt;img&gt;&quot;"'));
+  assert.throws(
+    () => renderMenuPage("{{missing}}", site, [], new Set()),
+    /Unknown menu template field/,
+  );
 });

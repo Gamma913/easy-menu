@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
-test('build publishes only site assets, supports project URLs and rejects stale HTML', async () => {
+test('build publishes only the main menu and removes obsolete pages', async () => {
   const temporary = await mkdtemp(join(tmpdir(), 'easy-menu-build-'));
   try {
     const root = new URL('../', import.meta.url);
@@ -14,50 +14,38 @@ test('build publishes only site assets, supports project URLs and rejects stale 
     }
     await mkdir(join(temporary, 'img'));
     await writeFile(join(temporary, 'img/1.jpg'), 'fixture');
-    // Neither source files nor an old custom-domain configuration should ship.
     await writeFile(join(temporary, 'CNAME'), 'example.invalid');
+    await mkdir(join(temporary, '2'));
+    await writeFile(join(temporary, '2/index.html'), 'obsolete');
+    await writeFile(join(temporary, 'Easy_menu.html'), 'obsolete');
     const run = (...args) => execFileSync(process.execPath, [join(temporary, 'scripts/build.mjs'), ...args], { stdio: 'pipe' });
     run();
     const dist = join(temporary, 'dist');
-    assert.deepEqual((await readdir(dist)).sort(), [
-      '.nojekyll', '2', 'Easy_menu.html', 'img', 'index.html', 'scripts', 'styles',
-    ]);
-    assert.deepEqual((await readdir(join(dist, 'scripts'))).sort(), ['image-fallback.js', 'menu-v2.js']);
+    assert.deepEqual((await readdir(dist)).sort(), ['.nojekyll', 'img', 'index.html', 'scripts', 'styles']);
+    assert.deepEqual(await readdir(join(dist, 'scripts')), ['menu.js']);
+    assert.deepEqual(await readdir(join(dist, 'styles')), ['menu.css']);
+    assert.ok(!(await readdir(temporary)).includes('2'));
+    assert.ok(!(await readdir(temporary)).includes('Easy_menu.html'));
     const page = await readFile(join(dist, 'index.html'), 'utf8');
-    const legacy = await readFile(join(dist, 'Easy_menu.html'), 'utf8');
-    assert.equal(legacy, await readFile(join(temporary, 'Easy_menu.html'), 'utf8'));
-    assert.notEqual(page, legacy);
-    assert.equal((page.match(/data-name=/g) || []).length, 56);
-    assert.equal((legacy.match(/class="card"/g) || []).length, 56);
     assert.equal(page, await readFile(join(temporary, 'index.html'), 'utf8'));
+    assert.equal((page.match(/data-name=/g) || []).length, 56);
     assert.equal(await readFile(join(temporary, '.nojekyll'), 'utf8'), '');
     assert.ok(!page.includes('CI and Pages'));
-    const versionTwo = await readFile(join(dist, '2/index.html'), 'utf8');
-    assert.equal(versionTwo, await readFile(join(temporary, '2/index.html'), 'utf8'));
-    assert.equal(page, versionTwo.replaceAll('="../', '="./'));
-    assert.ok(page.includes('./Easy_menu.html'));
-    assert.ok(versionTwo.includes('../styles/v2.css'));
-    assert.ok(versionTwo.includes('../scripts/menu-v2.js'));
-    assert.ok(versionTwo.includes('../Easy_menu.html'));
-    for (const asset of ['styles/v2.css', 'scripts/menu-v2.js', 'img/1.jpg']) {
+    assert.ok(!page.includes('Easy_menu.html'));
+    assert.ok(!page.includes('href="2/"'));
+    for (const asset of ['styles/menu.css', 'scripts/menu.js', 'img/1.jpg']) {
       assert.ok(page.includes(`"./${asset}`));
       assert.equal(new URL(asset, 'https://gamma913.github.io/easy-menu/').pathname, `/easy-menu/${asset}`);
       assert.ok((await readFile(join(dist, asset))).length > 0);
     }
-    assert.ok(legacy.includes('href="styles/menu.css"'));
-    assert.ok(legacy.includes('src="scripts/image-fallback.js"'));
     run('--check');
     await writeFile(join(temporary, 'index.html'), 'outdated');
     assert.throws(() => run('--check'), /outdated/);
+    await mkdir(join(dist, '2'));
+    await writeFile(join(dist, 'Easy_menu.html'), 'obsolete');
     run();
-    await writeFile(join(temporary, '2/index.html'), 'outdated');
-    assert.throws(() => run('--check'), /outdated/);
-    run();
-    await writeFile(join(temporary, 'Easy_menu.html'), 'outdated');
-    assert.throws(() => run('--check'), /outdated/);
-    await writeFile(join(dist, 'stale.txt'), 'old artifact');
-    run();
-    assert.ok(!(await readdir(dist)).includes('stale.txt'));
+    assert.ok(!(await readdir(dist)).includes('2'));
+    assert.ok(!(await readdir(dist)).includes('Easy_menu.html'));
     run('--check');
   } finally {
     await rm(temporary, { recursive: true, force: true });
