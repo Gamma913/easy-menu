@@ -3,615 +3,473 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f6f3eb" />
+    <meta name="theme-color" content="#f8f9f7" />
     <meta
       name="description"
-      content="Easy — супы, боулы, горячие блюда и салаты. Выберите любимое в меню и позвоните нам для заказа."
+      content="Меню Easy: супы, боулы, горячие блюда и салаты. Заказ и доставка по телефону."
     />
-    <title>Easy — вкусно быть собой</title>
+    <title>Easy — меню</title>
     <link rel="stylesheet" href="../styles/v2.css" />
     <script src="../scripts/menu-v2.js" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#menu">Перейти к меню</a>
     <header class="site-header shell">
-      <a class="wordmark" href="./" aria-label="Easy — главная"
-        >Easy<span class="wordmark-dot">✳</span></a
+      <a class="brand" href="./" aria-label="Easy — главная"
+        ><span class="wordmark">Easy</span
+        ><span class="tagline">Просто. Вкусно. Быстро</span></a
       >
-      <span class="brand-note">Еда на каждый день.<br />И на любой вкус.</span>
-      <nav class="header-nav" aria-label="Основная навигация">
-        <a href="#menu">Наше меню</a><a href="#order">Как заказать</a>
-      </nav>
-      <a class="header-phone" href="tel:+79285229931"
-        ><svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
-          aria-hidden="true"
-        >
-          <path
-            d="m7 3 3 5-2 2a14 14 0 0 0 6 6l2-2 5 3c-1 6-7 5-12 0S3 4 7 3Z"
-          /></svg
-        ><span>+7 (928) 522-99-31</span></a
-      >
+      <div class="header-contact">
+        <span class="hours">Ежедневно 09:00–20:00</span
+        ><a class="phone" href="tel:+79285229931">+7 (928) 522-99-31</a>
+      </div>
     </header>
-
-    <main>
-      <section class="hero shell" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="eyebrow">
-            <span class="small-star" aria-hidden="true">✳</span> Просто. Вкусно.
-            Быстро.
-          </p>
-          <h1 id="hero-title">
-            Твой день.<br />Твой ритм.<br />Твоя <em>еда.</em>
-          </h1>
-          <p class="hero-description">
-            Знакомые вкусы и новые любимые блюда.<br />Для обеда между делами и
-            ужина без суеты.
-          </p>
-          <a class="button button-primary" href="#menu"
-            >Выбрать что-нибудь вкусное</a
-          >
-          <div class="hero-hours">
-            <span aria-hidden="true">◷</span> Ежедневно 09:00–20:00
-          </div>
+    <main class="shell" id="menu">
+      <div class="menu-intro">
+        <div>
+          <h1>Меню</h1>
+          <p>Любимые блюда на каждый день.</p>
         </div>
-        <div class="hero-art">
-          <div class="hero-circle">
-            <img
-              src="../img/7.jpg"
-              alt="Боул с курицей терияки и рисом"
-              width="1464"
-              height="1126"
-              fetchpriority="high"
+        <div class="search-wrap" hidden data-search-controls>
+          <label class="visually-hidden" for="dish-search">Поиск блюда</label>
+          <div class="search-field">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <circle cx="10.8" cy="10.8" r="6.8" />
+              <path d="m16 16 5 5" />
+            </svg>
+            <input
+              id="dish-search"
+              type="search"
+              placeholder="Найти блюдо"
+              autocomplete="off"
             />
+            <button
+              type="button"
+              class="search-clear"
+              aria-label="Очистить поиск"
+              hidden
+            >
+              ×
+            </button>
           </div>
-          <span class="hero-orbit" aria-hidden="true"></span>
-          <span class="hero-star" aria-hidden="true">✳</span>
-          <div class="handwritten" aria-hidden="true">
-            всё, что любишь,<br />в одной тарелке
-          </div>
-          <a class="hero-caption" href="#боулы"
-            ><span class="caption-icon" aria-hidden="true">✳</span
-            ><span
-              ><small>Знакомься, твой обед</small
-              ><strong>Боул с курицей терияки</strong></span
-            ></a
-          >
-        </div>
-      </section>
-
-      <div class="brand-strip" aria-hidden="true">
-        <div class="shell">
-          <span>Хорошая еда</span><b>✳</b><span>Хорошее настроение</span><b>✳</b
-          ><span>Всё easy</span><b>✳</b>
         </div>
       </div>
-
-      <section class="menu shell" id="menu" aria-labelledby="menu-title">
-        <div class="menu-intro">
-          <div>
-            <p class="eyebrow">Время подкрепиться</p>
-            <h2 id="menu-title">На что ты<br /><em>сегодня настроен?</em></h2>
-          </div>
-          <div class="search-wrap" hidden data-search-controls>
-            <label for="dish-search">Найди своё любимое</label>
-            <div class="search-field">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.6"
-                aria-hidden="true"
-              >
-                <circle cx="10.8" cy="10.8" r="6.8" />
-                <path d="m16 16 5 5" /></svg
-              ><input
-                id="dish-search"
-                type="search"
-                placeholder="Например, курица или боул"
-                autocomplete="off"
-              /><button
-                type="button"
-                class="search-clear"
-                aria-label="Очистить поиск"
-                hidden
-              >
-                ×
-              </button>
-            </div>
-          </div>
-        </div>
-        <div class="category-bar" hidden data-search-controls>
-          <div
-            class="category-scroll"
-            role="group"
-            aria-label="Выбрать категорию блюд"
+      <div class="category-bar" hidden data-search-controls>
+        <div
+          class="category-scroll"
+          role="group"
+          aria-label="Выбрать категорию блюд"
+        >
+          <button
+            class="category-button is-active"
+            type="button"
+            data-category="all"
+            aria-pressed="true"
           >
-            <button
-              class="category-button is-active"
-              type="button"
-              data-category="all"
-              aria-pressed="true"
-            >
-              Всё меню
-            </button>
-                      <button class="category-button" type="button" data-category="супы" aria-pressed="false">Супы <span>6</span></button>
+            Всё меню
+          </button>
+                    <button class="category-button" type="button" data-category="супы" aria-pressed="false">Супы <span>6</span></button>
           <button class="category-button" type="button" data-category="боулы" aria-pressed="false">Боулы <span>4</span></button>
           <button class="category-button" type="button" data-category="горячее" aria-pressed="false">Горячее <span>22</span></button>
           <button class="category-button" type="button" data-category="салаты" aria-pressed="false">Салаты <span>11</span></button>
           <button class="category-button" type="button" data-category="роллы-и-закуски" aria-pressed="false">Роллы и закуски <span>5</span></button>
           <button class="category-button" type="button" data-category="фастфуд" aria-pressed="false">Фастфуд <span>8</span></button>
-          </div>
         </div>
-        <p class="search-status" role="status" aria-live="polite" hidden></p>
-        <div class="menu-sections">      <section class="menu-section" id="супы" data-category="супы" aria-labelledby="heading-супы">
-        <div class="section-heading"><h3 id="heading-супы">Супы</h3><span>Тёплое начало</span></div>
+      </div>
+      <p class="search-status" role="status" aria-live="polite" hidden></p>
+      <div class="menu-sections">      <section class="menu-section" id="супы" data-category="супы" aria-labelledby="heading-супы">
+        <div class="section-heading"><h2 id="heading-супы">Супы</h2><span>6</span></div>
         <div class="dish-grid">
         <article class="dish" data-name="Куриная лапша">
           <div class="dish-photo"><img src="../img/1.jpg" alt="Куриная лапша" loading="lazy" width="640" height="480"></div>
           <div class="dish-info">
-            <span class="dish-category">Супы</span>
             <h3>Куриная лапша</h3>
           </div>
         </article>
         <article class="dish" data-name="Куриный суп">
           <div class="dish-photo"><img src="../img/2.jpg" alt="Куриный суп" loading="lazy" width="640" height="480"></div>
           <div class="dish-info">
-            <span class="dish-category">Супы</span>
             <h3>Куриный суп</h3>
           </div>
         </article>
         <article class="dish" data-name="Борщ">
           <div class="dish-photo"><img src="../img/3.jpg" alt="Борщ" loading="lazy" width="640" height="480"></div>
           <div class="dish-info">
-            <span class="dish-category">Супы</span>
             <h3>Борщ</h3>
           </div>
         </article>
         <article class="dish" data-name="Чечевичный суп">
           <div class="dish-photo"><img src="../img/4.jpg" alt="Чечевичный суп" loading="lazy" width="640" height="480"></div>
           <div class="dish-info">
-            <span class="dish-category">Супы</span>
             <h3>Чечевичный суп</h3>
           </div>
         </article>
         <article class="dish" data-name="Грибной крем-суп с картофелем">
           <div class="dish-photo"><img src="../img/5.jpg" alt="Грибной крем-суп с картофелем" loading="lazy" width="640" height="480"></div>
           <div class="dish-info">
-            <span class="dish-category">Супы</span>
             <h3>Грибной крем-суп с картофелем</h3>
           </div>
         </article>
         <article class="dish" data-name="Том ям с креветкой">
           <div class="dish-photo"><img src="../img/6.jpg" alt="Том ям с креветкой" loading="lazy" width="640" height="480"></div>
           <div class="dish-info">
-            <span class="dish-category">Супы</span>
             <h3>Том ям с креветкой</h3>
           </div>
         </article>
         </div>
       </section>
       <section class="menu-section" id="боулы" data-category="боулы" aria-labelledby="heading-боулы">
-        <div class="section-heading"><h3 id="heading-боулы">Боулы</h3><span>Всё хорошее в одной тарелке</span></div>
+        <div class="section-heading"><h2 id="heading-боулы">Боулы</h2><span>4</span></div>
         <div class="dish-grid">
         <article class="dish" data-name="Боул с курицей терияки и рисом">
           <div class="dish-photo dish-photo--bowl"><img src="../img/7.jpg" alt="Боул с курицей терияки и рисом" loading="lazy" width="640" height="480"></div>
           <div class="dish-info">
-            <span class="dish-category">Боулы</span>
             <h3>Боул с курицей терияки и рисом</h3>
           </div>
         </article>
         <article class="dish" data-name="Боул с курицей и гречкой">
           <div class="dish-photo"><img src="../img/8.jpg" alt="Боул с курицей и гречкой" loading="lazy" width="640" height="480"></div>
           <div class="dish-info">
-            <span class="dish-category">Боулы</span>
             <h3>Боул с курицей и гречкой</h3>
           </div>
         </article>
         <article class="dish" data-name="Боул с говядиной и гречкой">
           <div class="dish-photo"><img src="../img/9.jpg" alt="Боул с говядиной и гречкой" loading="lazy" width="640" height="480"></div>
           <div class="dish-info">
-            <span class="dish-category">Боулы</span>
             <h3>Боул с говядиной и гречкой</h3>
           </div>
         </article>
         <article class="dish" data-name="Боул с индейкой и рисом">
           <div class="dish-photo"><img src="../img/10.jpg" alt="Боул с индейкой и рисом" loading="lazy" width="640" height="480"></div>
           <div class="dish-info">
-            <span class="dish-category">Боулы</span>
             <h3>Боул с индейкой и рисом</h3>
           </div>
         </article>
         </div>
       </section>
       <section class="menu-section" id="горячее" data-category="горячее" aria-labelledby="heading-горячее">
-        <div class="section-heading"><h3 id="heading-горячее">Горячее</h3><span>Когда хочется основательно</span></div>
+        <div class="section-heading"><h2 id="heading-горячее">Горячее</h2><span>22</span></div>
         <div class="dish-grid">
         <article class="dish" data-name="Плов с курицей">
           <div class="dish-photo"><img src="../img/11.jpg" alt="Плов с курицей" loading="lazy" width="640" height="480"></div>
           <div class="dish-info">
-            <span class="dish-category">Горячее</span>
             <h3>Плов с курицей</h3>
           </div>
         </article>
         <article class="dish" data-name="Плов с говядиной">
           <div class="dish-photo"><img src="../img/12.jpg" alt="Плов с говядиной" loading="lazy" width="640" height="480"></div>
           <div class="dish-info">
-            <span class="dish-category">Горячее</span>
             <h3>Плов с говядиной</h3>
           </div>
         </article>
         <article class="dish" data-name="Жаркое из индейки с картофелем">
           <div class="dish-photo"><img src="../img/13.jpg" alt="Жаркое из индейки с картофелем" loading="lazy" width="640" height="480"></div>
           <div class="dish-info">
-            <span class="dish-category">Горячее</span>
             <h3>Жаркое из индейки с картофелем</h3>
           </div>
         </article>
         <article class="dish" data-name="Жаркое из курицы с грибами">
           <div class="dish-photo"><img src="../img/14.jpg" alt="Жаркое из курицы с грибами" loading="lazy" width="640" height="480"></div>
           <div class="dish-info">
-            <span class="dish-category">Горячее</span>
             <h3>Жаркое из курицы с грибами</h3>
           </div>
         </article>
         <article class="dish" data-name="Жаркое из курицы">
           <div class="dish-photo"><img src="../img/15.jpg" alt="Жаркое из курицы" loading="lazy" width="640" height="480"></div>
           <div class="dish-info">
-            <span class="dish-category">Горячее</span>
             <h3>Жаркое из курицы</h3>
           </div>
         </article>
         <article class="dish" data-name="Жаркое из говядины с овощами">
           <div class="dish-photo"><img src="../img/16.jpg" alt="Жаркое из говядины с овощами" loading="lazy" width="640" height="480"></div>
           <div class="dish-info">
-            <span class="dish-category">Горячее</span>
             <h3>Жаркое из говядины с овощами</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Картофельное пюре с котлетой">
 
           <div class="dish-info">
-            <span class="dish-category">Горячее</span>
             <h3>Картофельное пюре с котлетой</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Пюре со шницелем">
 
           <div class="dish-info">
-            <span class="dish-category">Горячее</span>
             <h3>Пюре со шницелем</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Рис со шницелем">
 
           <div class="dish-info">
-            <span class="dish-category">Горячее</span>
             <h3>Рис со шницелем</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Гречка с фрикадельками в томатном соусе">
 
           <div class="dish-info">
-            <span class="dish-category">Горячее</span>
             <h3>Гречка с фрикадельками в томатном соусе</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Гречка с котлетой">
 
           <div class="dish-info">
-            <span class="dish-category">Горячее</span>
             <h3>Гречка с котлетой</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Макароны по-флотски">
 
           <div class="dish-info">
-            <span class="dish-category">Горячее</span>
             <h3>Макароны по-флотски</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Макароны с котлетой">
 
           <div class="dish-info">
-            <span class="dish-category">Горячее</span>
             <h3>Макароны с котлетой</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Люля-кебаб из говядины с пюре">
 
           <div class="dish-info">
-            <span class="dish-category">Горячее</span>
             <h3>Люля-кебаб из говядины с пюре</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Стейк из индейки">
 
           <div class="dish-info">
-            <span class="dish-category">Горячее</span>
             <h3>Стейк из индейки</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Гуляш из говядины с макаронами">
 
           <div class="dish-info">
-            <span class="dish-category">Горячее</span>
             <h3>Гуляш из говядины с макаронами</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Бефстроганов с пюре">
 
           <div class="dish-info">
-            <span class="dish-category">Горячее</span>
             <h3>Бефстроганов с пюре</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Тефтели в сливочном соусе с рисом">
 
           <div class="dish-info">
-            <span class="dish-category">Горячее</span>
             <h3>Тефтели в сливочном соусе с рисом</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Голубцы со сметаной">
 
           <div class="dish-info">
-            <span class="dish-category">Горячее</span>
             <h3>Голубцы со сметаной</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Котлета по-домашнему с гречкой">
 
           <div class="dish-info">
-            <span class="dish-category">Горячее</span>
             <h3>Котлета по-домашнему с гречкой</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Куриная грудка, запечённая с овощами">
 
           <div class="dish-info">
-            <span class="dish-category">Горячее</span>
             <h3>Куриная грудка, запечённая с овощами</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Шашлык из курицы с лавашом">
 
           <div class="dish-info">
-            <span class="dish-category">Горячее</span>
             <h3>Шашлык из курицы с лавашом</h3>
           </div>
         </article>
         </div>
       </section>
       <section class="menu-section" id="салаты" data-category="салаты" aria-labelledby="heading-салаты">
-        <div class="section-heading"><h3 id="heading-салаты">Салаты</h3><span>Немного свежести</span></div>
+        <div class="section-heading"><h2 id="heading-салаты">Салаты</h2><span>11</span></div>
         <div class="dish-grid">
         <article class="dish dish--text" data-name="«Мимоза»">
 
           <div class="dish-info">
-            <span class="dish-category">Салаты</span>
             <h3>«Мимоза»</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="«Оливье»">
 
           <div class="dish-info">
-            <span class="dish-category">Салаты</span>
             <h3>«Оливье»</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="«Неженка»">
 
           <div class="dish-info">
-            <span class="dish-category">Салаты</span>
             <h3>«Неженка»</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="«Цезарь» с курицей">
 
           <div class="dish-info">
-            <span class="dish-category">Салаты</span>
             <h3>«Цезарь» с курицей</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="«Цезарь» с креветкой">
 
           <div class="dish-info">
-            <span class="dish-category">Салаты</span>
             <h3>«Цезарь» с креветкой</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="«Тбилиси»">
 
           <div class="dish-info">
-            <span class="dish-category">Салаты</span>
             <h3>«Тбилиси»</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Греческий">
 
           <div class="dish-info">
-            <span class="dish-category">Салаты</span>
             <h3>Греческий</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Винегрет">
 
           <div class="dish-info">
-            <span class="dish-category">Салаты</span>
             <h3>Винегрет</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="С печёной свёклой, фетой и кедровыми орешками">
 
           <div class="dish-info">
-            <span class="dish-category">Салаты</span>
             <h3>С печёной свёклой, фетой и кедровыми орешками</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="С булгуром и зеленью">
 
           <div class="dish-info">
-            <span class="dish-category">Салаты</span>
             <h3>С булгуром и зеленью</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="С отварной курицей, кукурузой и пекинской капустой">
 
           <div class="dish-info">
-            <span class="dish-category">Салаты</span>
             <h3>С отварной курицей, кукурузой и пекинской капустой</h3>
           </div>
         </article>
         </div>
       </section>
       <section class="menu-section" id="роллы-и-закуски" data-category="роллы-и-закуски" aria-labelledby="heading-роллы-и-закуски">
-        <div class="section-heading"><h3 id="heading-роллы-и-закуски">Роллы и закуски</h3><span>Маленькие радости</span></div>
+        <div class="section-heading"><h2 id="heading-роллы-и-закуски">Роллы и закуски</h2><span>5</span></div>
         <div class="dish-grid">
         <article class="dish dish--text" data-name="Онигири">
 
           <div class="dish-info">
-            <span class="dish-category">Роллы и закуски</span>
             <h3>Онигири</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Кимпаб с курицей и овощами">
 
           <div class="dish-info">
-            <span class="dish-category">Роллы и закуски</span>
             <h3>Кимпаб с курицей и овощами</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Хрустящие наггетсы с медово-горчичным соусом">
 
           <div class="dish-info">
-            <span class="dish-category">Роллы и закуски</span>
             <h3>Хрустящие наггетсы с медово-горчичным соусом</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Мини-шашлычки из курицы на шпажках">
 
           <div class="dish-info">
-            <span class="dish-category">Роллы и закуски</span>
             <h3>Мини-шашлычки из курицы на шпажках</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Картофельные дольки со специями">
 
           <div class="dish-info">
-            <span class="dish-category">Роллы и закуски</span>
             <h3>Картофельные дольки со специями</h3>
           </div>
         </article>
         </div>
       </section>
       <section class="menu-section" id="фастфуд" data-category="фастфуд" aria-labelledby="heading-фастфуд">
-        <div class="section-heading"><h3 id="heading-фастфуд">Фастфуд</h3><span>Для большого аппетита</span></div>
+        <div class="section-heading"><h2 id="heading-фастфуд">Фастфуд</h2><span>8</span></div>
         <div class="dish-grid">
         <article class="dish dish--text" data-name="Бургер классический с говядиной">
 
           <div class="dish-info">
-            <span class="dish-category">Фастфуд</span>
             <h3>Бургер классический с говядиной</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Чизбургер">
 
           <div class="dish-info">
-            <span class="dish-category">Фастфуд</span>
             <h3>Чизбургер</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Бургер с курицей">
 
           <div class="dish-info">
-            <span class="dish-category">Фастфуд</span>
             <h3>Бургер с курицей</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Сэндвич клубный">
 
           <div class="dish-info">
-            <span class="dish-category">Фастфуд</span>
             <h3>Сэндвич клубный</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Сэндвич с ветчиной и сыром">
 
           <div class="dish-info">
-            <span class="dish-category">Фастфуд</span>
             <h3>Сэндвич с ветчиной и сыром</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Сэндвич с курицей">
 
           <div class="dish-info">
-            <span class="dish-category">Фастфуд</span>
             <h3>Сэндвич с курицей</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Панини с ветчиной и сыром">
 
           <div class="dish-info">
-            <span class="dish-category">Фастфуд</span>
             <h3>Панини с ветчиной и сыром</h3>
           </div>
         </article>
         <article class="dish dish--text" data-name="Панини с курицей и грибами">
 
           <div class="dish-info">
-            <span class="dish-category">Фастфуд</span>
             <h3>Панини с курицей и грибами</h3>
           </div>
         </article>
         </div>
       </section></div>
-        <div class="empty-state" hidden>
-          <span aria-hidden="true">✳</span>
-          <h3>Пока ничего не нашлось</h3>
-          <p>Попробуй другое название или посмотри всё меню.</p>
-          <button class="button button-primary" type="button" data-reset>
-            Показать всё меню
-          </button>
+      <div class="empty-state" hidden>
+        <h2>Ничего не нашлось</h2>
+        <p>Попробуйте другое название или откройте всё меню.</p>
+        <button class="button" type="button" data-reset>
+          Показать всё меню
+        </button>
+      </div>
+      <section class="order-card" id="order" aria-labelledby="order-title">
+        <div>
+          <h2 id="order-title">Заказ и доставка</h2>
+          <p>Позвоните нам — уточним наличие, стоимость и доставку.</p>
+          <span class="hours">Ежедневно 09:00–20:00</span>
         </div>
-      </section>
-
-      <section
-        class="order-section shell"
-        id="order"
-        aria-labelledby="order-title"
-      >
-        <div class="order-card">
-          <span class="order-star" aria-hidden="true">✳</span>
-          <div class="order-copy">
-            <p class="eyebrow">От выбора до обеда — один звонок</p>
-            <h2 id="order-title">Ну что,<br /><em>поедим?</em></h2>
-            <p>
-              Выбирай блюда и звони нам.<br />Уточним наличие, стоимость и
-              условия доставки.
-            </p>
-          </div>
-          <div class="order-contact">
-            <a href="tel:+79285229931" class="order-number">+7 (928) 522-99-31</a
-            ><span>Ежедневно 09:00–20:00</span
-            ><a class="button button-light" href="tel:+79285229931"
-              >Позвонить и заказать</a
-            >
-          </div>
-        </div>
+        <a class="button order-number" href="tel:+79285229931">+7 (928) 522-99-31</a>
       </section>
     </main>
     <footer class="site-footer shell">
-      <a class="wordmark" href="./"
-        >Easy<span class="wordmark-dot">✳</span></a
+      <span>Easy · Приятного аппетита!</span
+      ><a class="previous-version" href="../Easy_menu.html"
+        >Первая версия меню</a
       >
-      <p>Просто еда.<br />Просто хороший день.</p>
-      <a class="previous-version" href="../Easy_menu.html"
-        >Классическая версия меню</a
-      ><span class="footer-signoff">С аппетитом, Easy</span>
     </footer>
   </body>
 </html>

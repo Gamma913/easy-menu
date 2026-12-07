@@ -68,11 +68,6 @@
     update();
     document.getElementById(anchor).scrollIntoView();
   }
-  document.querySelector(".hero-caption").addEventListener("click", () => {
-    category = "all";
-    search.value = "";
-    update();
-  });
 
   document.querySelectorAll("[data-search-controls]").forEach((element) => {
     element.hidden = false;
