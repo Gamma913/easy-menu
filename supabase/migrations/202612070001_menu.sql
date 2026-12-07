@@ -5,6 +5,7 @@ create table private.menu_admins (
   user_id uuid primary key references auth.users(id) on delete cascade,
   created_at timestamptz not null default now()
 );
+alter table private.menu_admins enable row level security;
 
 create function public.is_menu_admin() returns boolean
 language sql stable security definer set search_path = ''
