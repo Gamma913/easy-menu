@@ -32,6 +32,13 @@
         "image": "img/4.jpg"
       },
       {
+        "id": "00000000-0000-4000-8000-000000000014",
+        "name": "Жаркое из курицы с грибами",
+        "description": "",
+        "price_kopecks": null,
+        "image": "img/published/11cc492f087153b1b96cbc1bb6c088868004793cf0ca9d7e88b4b2bc41a56364.webp"
+      },
+      {
         "id": "00000000-0000-4000-8000-000000000005",
         "name": "Грибной крем-суп с картофелем",
         "description": "",
@@ -104,18 +111,11 @@
         "name": "Жаркое из индейки с картофелем",
         "description": "",
         "price_kopecks": null,
-        "image": "img/13.jpg"
-      },
-      {
-        "id": "00000000-0000-4000-8000-000000000014",
-        "name": "Жаркое из курицы с грибами",
-        "description": "",
-        "price_kopecks": null,
-        "image": "img/14.jpg"
+        "image": "img/published/11cc492f087153b1b96cbc1bb6c088868004793cf0ca9d7e88b4b2bc41a56364.webp"
       },
       {
         "id": "00000000-0000-4000-8000-000000000015",
-        "name": "Жаркое из курицы",
+        "name": "Жаркое с курицей и овощами",
         "description": "",
         "price_kopecks": null,
         "image": "img/15.jpg"
@@ -132,14 +132,14 @@
         "name": "Картофельное пюре с котлетой",
         "description": "",
         "price_kopecks": null,
-        "image": ""
+        "image": "img/published/9d891b0a2dbce3ce6c77f9ce4fed86c4d078bafc00ad1f4014d3b8fd61daef3f.webp"
       },
       {
         "id": "00000000-0000-4000-8000-000000000018",
         "name": "Пюре со шницелем",
         "description": "",
         "price_kopecks": null,
-        "image": ""
+        "image": "img/published/fd8b113256f36305e06e77eafc389e7abd6fa27ffe98d854b67473f07d35adf9.webp"
       },
       {
         "id": "00000000-0000-4000-8000-000000000019",
