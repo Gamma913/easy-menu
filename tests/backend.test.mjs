@@ -206,6 +206,58 @@ test("database RLS protects edits, hidden dishes, admin membership and photo upl
       ).rows[0].name,
       "Сохранённое изменение",
     );
+
+    // Run the real trigger and access rules with a local pg_net/Vault transport stub.
+    await db.exec(`
+      create schema vault; create schema net;
+      create table vault.decrypted_secrets(name text unique, decrypted_secret text);
+      create table net.requests(id bigserial primary key, url text, body jsonb, headers jsonb);
+      create table net._http_response(id bigint primary key, status_code integer, timed_out boolean, error_msg text);
+      create function net.http_post(url text, body jsonb default '{}', params jsonb default '{}', headers jsonb default '{}', timeout_milliseconds integer default 1000)
+      returns bigint language sql as $$ insert into net.requests(url,body,headers) values(url,body,headers) returning id; $$;
+    `);
+    const publication = await readFile(new URL('../supabase/migrations/202612090001_publish_menu.sql', import.meta.url), 'utf8');
+    await db.exec(publication.replace('create extension if not exists pg_net with schema extensions;', ''));
+    const publicationState = async () => (await db.query('select public.menu_publication_status() as status')).rows[0].status;
+    await role('anon');
+    await assert.rejects(publicationState());
+    await role('authenticated', guest);
+    await assert.rejects(publicationState());
+    await assert.rejects(db.exec('select private.dispatch_menu_publication()'));
+    await role('authenticated', admin);
+    assert.equal((await publicationState()).state, 'fallback');
+    await db.exec("update public.dishes set description='Без токена' where id='00000000-0000-4000-8000-000000000001'");
+    await role('postgres');
+    assert.equal((await db.query('select count(*)::int as n from net.requests')).rows[0].n,0);
+    await db.exec("insert into vault.decrypted_secrets values ('easy_menu_github_actions_token','test_token')");
+    await role('authenticated',guest);
+    await db.exec("update public.dishes set description='No access' where id='00000000-0000-4000-8000-000000000001'");
+    await role('postgres');
+    assert.equal((await db.query('select count(*)::int as n from net.requests')).rows[0].n,0);
+    await role('authenticated',admin);
+    await db.exec("update public.dishes set description='Публикуем' where id='00000000-0000-4000-8000-000000000001'");
+    assert.equal((await publicationState()).state,'queued');
+    assert.ok(!JSON.stringify(await publicationState()).includes('test_token'));
+    await assert.rejects(db.exec('select * from private.menu_publication'));
+    await assert.rejects(db.exec('select * from vault.decrypted_secrets'));
+    await role('postgres');
+    const request = (await db.query('select * from net.requests')).rows[0];
+    assert.equal(request.url,'https://api.github.com/repos/Gamma913/easy-menu/actions/workflows/pages.yml/dispatches');
+    assert.deepEqual(request.body,{ref:'main'});
+    assert.equal(request.headers.Authorization,'Bearer test_token');
+    await db.query('insert into net._http_response(id,status_code) values ($1,204)',[request.id]);
+    await role('authenticated',admin);
+    assert.equal((await publicationState()).state,'accepted');
+    await role('postgres');
+    await db.exec('update net._http_response set status_code=401');
+    await role('authenticated',admin);
+    assert.equal((await publicationState()).state,'failed');
+    await role('postgres');
+    await db.exec("create or replace function net.http_post(url text, body jsonb default '{}', params jsonb default '{}', headers jsonb default '{}', timeout_milliseconds integer default 1000) returns bigint language plpgsql as $$ begin raise exception 'offline'; end $$;");
+    await role('authenticated',admin);
+    await db.exec("update public.dishes set description='Сохраняется при сбое' where id='00000000-0000-4000-8000-000000000001'");
+    assert.equal((await publicationState()).state,'failed');
+    assert.equal((await db.query("select description from public.dishes where id='00000000-0000-4000-8000-000000000001'")).rows[0].description,'Сохраняется при сбое');
   } finally {
     await db.close();
   }

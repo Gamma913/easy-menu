@@ -27,6 +27,18 @@ function message(text, error = false) {
   status.textContent = text;
   status.classList.toggle("error", error);
 }
+async function publicationMessage() {
+  try {
+    const result = await client.rpc("menu_publication_status").abortSignal(AbortSignal.timeout(5000));
+    const state = check(result);
+    if (state.enabled && state.state !== "failed") {
+      $("#publication-hint").textContent = "Сохранение сразу запускает публикацию. Изменения появятся после сборки сайта; время зависит от очереди GitHub.";
+      return "Публикация запускается сразу после сохранения. Сайт обновится после сборки.";
+    }
+  } catch { /* Older databases and a failed webhook retain the scheduled export. */ }
+  $("#publication-hint").textContent = "Работает резервная публикация: проверка изменений каждые 5 минут, затем сборка сайта.";
+  return "Изменения подхватит резервная публикация: проверка каждые 5 минут, затем сборка сайта.";
+}
 function friendly(
   error,
   fallback = "Не удалось выполнить действие. Проверьте соединение и попробуйте ещё раз.",
@@ -147,6 +159,7 @@ async function openSession(session) {
     await refresh();
     if (generation !== authGeneration) return;
     $("#workspace").hidden = false;
+    publicationMessage();
     message("");
   } catch (error) {
     if (generation !== authGeneration) return;
@@ -324,9 +337,8 @@ form.addEventListener("submit", async (event) => {
     dialog.close();
     try {
       await refresh();
-      message(
-        "Сохранено. Сайт публикуется автоматически: проверка изменений каждые 5 минут, затем сборка. Иногда GitHub задерживает публикацию.",
-      );
+      const notice = await publicationMessage();
+      if (client && !$("#workspace").hidden) message(`Сохранено. ${notice}`);
     } catch {
       message(
         "Блюдо сохранено, но список не обновился. Нажмите «Обновить».",
@@ -386,13 +398,14 @@ $("#dish-list").addEventListener("click", async (event) => {
         .single(),
     );
     await refresh();
-    message(
+    const notice = await publicationMessage();
+    message((
       action === "archive"
         ? "Блюдо перемещено в корзину."
         : action === "restore"
           ? "Блюдо восстановлено."
-          : "Видимость блюда изменена. Сайт обновится после автоматической публикации.",
-    );
+          : "Видимость блюда изменена."
+    ) + " " + notice);
   } catch (error) {
     message(friendly(error), true);
     button.disabled = false;
