@@ -6,49 +6,42 @@
       {
         "id": "00000000-0000-4000-8000-000000000001",
         "name": "Куриная лапша",
-        "description": "",
+        "description": "Куриная лапша — наваристый куриный бульон, домашняя лапша и нежное филе",
         "price_kopecks": null,
-        "image": "img/1.jpg"
+        "image": "img/published/f9f6ee421478c2209d6116dd112b37e1f2a169d21de8bb6ada16c6972239101b.webp"
       },
       {
         "id": "00000000-0000-4000-8000-000000000002",
         "name": "Куриный суп",
-        "description": "",
+        "description": "Куриный суп — лёгкий суп с овощами и курицей",
         "price_kopecks": null,
-        "image": "img/2.jpg"
+        "image": "img/published/210db7580a36743aed937dc2ec705345be834694b4e5f2d3e5bd8e299659d119.webp"
       },
       {
         "id": "00000000-0000-4000-8000-000000000003",
         "name": "Борщ",
-        "description": "",
+        "description": "Борщ — густой, со сметаной, как дома",
         "price_kopecks": null,
-        "image": "img/3.jpg"
+        "image": "img/published/9f0f98e1024ef328c2ca30108491f145352bc5cea928c2e89206ab01671945c0.webp"
       },
       {
         "id": "00000000-0000-4000-8000-000000000004",
         "name": "Чечевичный суп",
-        "description": "",
+        "description": "Чечевичный суп — сытный суп из красной чечевицы со специями",
         "price_kopecks": null,
-        "image": "img/4.jpg"
-      },
-      {
-        "id": "00000000-0000-4000-8000-000000000014",
-        "name": "Жаркое из курицы с грибами",
-        "description": "",
-        "price_kopecks": null,
-        "image": "img/published/11cc492f087153b1b96cbc1bb6c088868004793cf0ca9d7e88b4b2bc41a56364.webp"
+        "image": "img/published/3f7258e13d59157ec9a3c62d90d6907b124eb219d1d10a6abf97425ba6c4c7d1.webp"
       },
       {
         "id": "00000000-0000-4000-8000-000000000005",
         "name": "Грибной крем-суп с картофелем",
-        "description": "",
+        "description": "Грибной крем-суп с картофелем — бархатный, с ароматом грибов",
         "price_kopecks": null,
         "image": "img/5.jpg"
       },
       {
         "id": "00000000-0000-4000-8000-000000000006",
         "name": "Том ям с креветкой",
-        "description": "",
+        "description": "Том ям — острый тайский суп с креветками и лаймом",
         "price_kopecks": null,
         "image": "img/6.jpg"
       }
@@ -61,30 +54,30 @@
       {
         "id": "00000000-0000-4000-8000-000000000007",
         "name": "Боул с курицей терияки и рисом",
-        "description": "",
+        "description": "Боул с курицей терияки и рисом — курица в глазури терияки, рис и овощи",
         "price_kopecks": null,
         "image": "img/7.jpg"
       },
       {
         "id": "00000000-0000-4000-8000-000000000008",
         "name": "Боул с курицей и гречкой",
-        "description": "",
+        "description": "Боул с курицей и гречкой — сытный и полезный обед",
         "price_kopecks": null,
-        "image": "img/8.jpg"
+        "image": "img/published/560c8e34149db5d9763ed7135d494a4111009aac014250ac3fc4666a60883633.webp"
       },
       {
         "id": "00000000-0000-4000-8000-000000000009",
         "name": "Боул с говядиной и гречкой",
-        "description": "",
+        "description": "Боул с говядиной и гречкой — сочная говядина с рассыпчатой гречкой",
         "price_kopecks": null,
         "image": "img/9.jpg"
       },
       {
         "id": "00000000-0000-4000-8000-000000000010",
         "name": "Боул с индейкой и рисом",
-        "description": "",
+        "description": "Боул с индейкой и рисом — диетично, но сытно",
         "price_kopecks": null,
-        "image": "img/10.jpg"
+        "image": "img/published/5df7e4921a7aaf43d5041d57d5d96ca9762d6a601994e864af9e5459ee2b3bfd.webp"
       }
     ]
   },
@@ -109,6 +102,13 @@
       {
         "id": "00000000-0000-4000-8000-000000000013",
         "name": "Жаркое из индейки с картофелем",
+        "description": "",
+        "price_kopecks": null,
+        "image": "img/published/11cc492f087153b1b96cbc1bb6c088868004793cf0ca9d7e88b4b2bc41a56364.webp"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000014",
+        "name": "Жаркое из курицы с грибами",
         "description": "",
         "price_kopecks": null,
         "image": "img/published/11cc492f087153b1b96cbc1bb6c088868004793cf0ca9d7e88b4b2bc41a56364.webp"
@@ -142,46 +142,39 @@
         "image": "img/published/fd8b113256f36305e06e77eafc389e7abd6fa27ffe98d854b67473f07d35adf9.webp"
       },
       {
-        "id": "00000000-0000-4000-8000-000000000019",
-        "name": "Рис со шницелем",
-        "description": "",
-        "price_kopecks": null,
-        "image": ""
-      },
-      {
         "id": "00000000-0000-4000-8000-000000000020",
         "name": "Гречка с фрикадельками в томатном соусе",
         "description": "",
         "price_kopecks": null,
-        "image": ""
+        "image": "img/published/9290952191cf58bcaf15f66e087c72093e3d8e6bb5af42011f62de67abf65a99.webp"
       },
       {
         "id": "00000000-0000-4000-8000-000000000021",
         "name": "Гречка с котлетой",
         "description": "",
         "price_kopecks": null,
-        "image": ""
+        "image": "img/published/2e27c7b0270458e97a6dbb59dcbd1da2411a412a805db52a0de5925585768295.webp"
       },
       {
         "id": "00000000-0000-4000-8000-000000000022",
         "name": "Макароны по-флотски",
         "description": "",
         "price_kopecks": null,
-        "image": ""
+        "image": "img/published/af37802512f534afc725c9a66f66fec45100b8633aad2289a3f7e4a03b3ceada.webp"
       },
       {
         "id": "00000000-0000-4000-8000-000000000023",
         "name": "Макароны с котлетой",
         "description": "",
         "price_kopecks": null,
-        "image": ""
+        "image": "img/published/4bbfbcc08b8a99629b5b2cf51136d173e44cbe54d5d96175973033862174e692.webp"
       },
       {
         "id": "00000000-0000-4000-8000-000000000024",
         "name": "Люля-кебаб из говядины с пюре",
         "description": "",
         "price_kopecks": null,
-        "image": ""
+        "image": "img/published/3bf239bf6209113c2b330a7d74c8cc78f42d1bc0bc30109a6d209ccc63914b80.webp"
       },
       {
         "id": "00000000-0000-4000-8000-000000000025",
@@ -374,7 +367,7 @@
         "name": "Бургер классический с говядиной",
         "description": "",
         "price_kopecks": null,
-        "image": ""
+        "image": "img/published/8f774e954a87e0102329d04f961183459eef4974e4cf7f84cced38fb22eb71d5.webp"
       },
       {
         "id": "00000000-0000-4000-8000-000000000050",
