@@ -30,7 +30,7 @@ const [
 ]);
 const config = validatePublicConfig(JSON.parse(configText));
 const configScript = `window.EASY_MENU_CONFIG = ${JSON.stringify(config)};\n`;
-async function bundle(entry) {
+async function bundle(entry, options = {}) {
   const result = await build({
     absWorkingDir: fileURLToPath(root),
     entryPoints: [entry],
@@ -41,13 +41,18 @@ async function bundle(entry) {
     target: "es2022",
     write: false,
     legalComments: "eof",
+    ...options,
   });
   return result.outputFiles[0].text;
 }
 const adminBundle = await bundle("src/admin/app.mjs");
+const livePreview = await bundle("src/menu/live-preview.mjs", {
+  format: "esm",
+  define: { EASY_MENU_PREVIEW_CONFIG: JSON.stringify(config) },
+});
 const version = (values) =>
   createHash("sha256").update(values.join("")).digest("hex").slice(0, 12);
-const assetVersion = version([css, script, menuText]);
+const assetVersion = version([css, script, menuText, livePreview]);
 const publishedMenu = JSON.parse(menuText);
 const availableImages = new Set(images.map((name) => `img/${name.replaceAll('\\', '/')}`));
 for (const category of publishedMenu) {
@@ -75,6 +80,7 @@ const generated = {
   "admin/index.html": adminOutput,
   "config.js": configScript,
   "scripts/admin.bundle.js": adminBundle,
+  "scripts/live-preview.bundle.js": livePreview,
 };
 
 if (process.argv.includes("--check")) {

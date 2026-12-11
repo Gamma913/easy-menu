@@ -1,7 +1,10 @@
 (() => {
   const search = document.querySelector("#dish-search");
-  const buttons = [...document.querySelectorAll(".category-button")];
-  const sections = [...document.querySelectorAll(".menu-section")];
+  const getButtons = () => [...document.querySelectorAll(".category-button")];
+  const getSections = () => [...document.querySelectorAll(".menu-section")];
+  let buttons = getButtons();
+  let sections = getSections();
+  const scriptUrl = document.currentScript.src;
   const clear = document.querySelector(".search-clear");
   const empty = document.querySelector(".empty-state");
   const status = document.querySelector(".search-status");
@@ -95,4 +98,26 @@
   bindPhotos();
   update();
   revealAnchorCategory();
+  if (new URLSearchParams(location.search).get("live") === "1") {
+    const notice = document.createElement("p");
+    notice.setAttribute("role", "status");
+    notice.textContent = "Пробный режим. Проверяем прямую загрузку из Supabase…";
+    status.before(notice);
+    const previewUrl = new URL("live-preview.bundle.js", scriptUrl);
+    previewUrl.search = new URL(scriptUrl).search;
+    import(previewUrl.href).then(async ({ showLiveMenu, checkLivePhoto }) => {
+      const { count, elapsed, samplePhoto } = await showLiveMenu();
+      buttons = getButtons();
+      sections = getSections();
+      if (!buttons.some((button) => button.dataset.category === category))
+        category = "all";
+      bindPhotos();
+      update();
+      const result = `Пробный режим. Supabase ответил за ${elapsed} мс. Загружено блюд: ${count}.`;
+      notice.textContent = result;
+      notice.textContent = `${result} ${await checkLivePhoto(samplePhoto)}`;
+    }).catch(() => {
+      notice.textContent = "Пробный режим. Не удалось загрузить меню из Supabase. Показана опубликованная копия.";
+    });
+  }
 })();

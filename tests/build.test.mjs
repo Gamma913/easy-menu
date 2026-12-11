@@ -54,6 +54,7 @@ test("build publishes only the main menu and removes obsolete pages", async () =
     ]);
     assert.deepEqual((await readdir(join(dist, "scripts"))).sort(), [
       "admin.bundle.js",
+      "live-preview.bundle.js",
       "menu.js",
     ]);
     assert.deepEqual((await readdir(join(dist, "styles"))).sort(), [
@@ -69,6 +70,7 @@ test("build publishes only the main menu and removes obsolete pages", async () =
     assert.ok(page.includes('data-menu-source="static"'));
     assert.ok(!page.includes('supabase'));
     assert.ok(!page.includes('menu-data.bundle.js'));
+    assert.ok(!page.includes('live-preview.bundle.js'));
     assert.ok(!page.includes('config.js'));
     assert.ok(!page.includes('remote-status'));
     assert.equal(await readFile(join(temporary, ".nojekyll"), "utf8"), "");
