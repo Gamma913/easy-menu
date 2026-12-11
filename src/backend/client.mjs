@@ -18,7 +18,8 @@ function adminFetch(input, init) {
 export function getClient({ admin = false } = {}) {
   const config = validatePublicConfig(window.EASY_MENU_CONFIG);
   if (!config.supabaseUrl) return null;
-  return createClient(config.supabaseUrl, config.supabasePublishableKey, {
+  const apiUrl = admin ? config.adminApiUrl ?? config.supabaseUrl : config.supabaseUrl;
+  return createClient(apiUrl, config.supabasePublishableKey, {
     ...(admin ? { global: { fetch: adminFetch } } : {}),
     auth: {
       persistSession: admin,

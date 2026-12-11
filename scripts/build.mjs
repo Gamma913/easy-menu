@@ -30,6 +30,7 @@ const [
 ]);
 const config = validatePublicConfig(JSON.parse(configText));
 const configScript = `window.EASY_MENU_CONFIG = ${JSON.stringify(config)};\n`;
+const { adminApiUrl, ...previewConfig } = config;
 async function bundle(entry, options = {}) {
   const result = await build({
     absWorkingDir: fileURLToPath(root),
@@ -48,7 +49,7 @@ async function bundle(entry, options = {}) {
 const adminBundle = await bundle("src/admin/app.mjs");
 const livePreview = await bundle("src/menu/live-preview.mjs", {
   format: "esm",
-  define: { EASY_MENU_PREVIEW_CONFIG: JSON.stringify(config) },
+  define: { EASY_MENU_PREVIEW_CONFIG: JSON.stringify(previewConfig) },
 });
 const version = (values) =>
   createHash("sha256").update(values.join("")).digest("hex").slice(0, 12);

@@ -1,0 +1,8 @@
+**
+!config/
+!config/public.json
+!scripts/
+!scripts/admin-gateway.mjs
+!src/
+!src/backend/
+!src/backend/config.mjs

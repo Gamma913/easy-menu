@@ -30,5 +30,17 @@ export function validatePublicConfig(config) {
       );
     }
   }
-  return { supabaseUrl: parsed.origin, supabasePublishableKey: key };
+  const configValues = { supabaseUrl: parsed.origin, supabasePublishableKey: key };
+  if (config.adminApiUrl) {
+    const adminApi = new URL(config.adminApiUrl);
+    if (
+      adminApi.protocol !== "https:" ||
+      adminApi.username || adminApi.password ||
+      adminApi.pathname !== "/" || adminApi.search || adminApi.hash
+    ) {
+      throw new Error("Укажите HTTPS-адрес шлюза админки без пути и параметров.");
+    }
+    configValues.adminApiUrl = adminApi.origin;
+  }
+  return configValues;
 }
