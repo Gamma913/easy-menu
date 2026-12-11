@@ -66,3 +66,38 @@ test("publication copies Storage photos locally, preserves prices and supports r
     assert.deepEqual(await readFile(join(dir,photo)),bytes); // Cached pages retain their photos.
   } finally { await rm(dir,{recursive:true,force:true}); }
 });
+
+test("Appwrite publication exports only visible dishes with local photo copies", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "appwrite-publication-"));
+  const root = pathToFileURL(dir + "/");
+  try {
+    for (const path of ["config", "src/data"]) await mkdir(join(dir, path), { recursive: true });
+    await writeFile(join(dir, "config/public.json"), JSON.stringify({
+      appwrite: { endpoint: "https://fra.cloud.appwrite.io/v1", projectId: "test-menu" },
+    }));
+    const bytes = Buffer.from([255, 216, 255, 1, 2, 3]);
+    const photoId = "22222222-2222-4222-8222-222222222222";
+    const photoPath = `dishes/11111111-1111-4111-8111-111111111111/${photoId}.jpg`;
+    const category = { $id: "soups", name: "Супы", is_visible: true, sort_order: 0 };
+    const dish = { $id: "visible", category_id: "soups", name: "Суп", is_visible: true,
+      sort_order: 1, image_path: photoPath, price_kopecks: 25000, archived_at: null };
+    const fetcher = async (url, options) => {
+      assert.deepEqual(options.headers, { "X-Appwrite-Project": "test-menu" });
+      const { pathname } = new URL(url);
+      if (pathname.endsWith("/categories/rows")) return Response.json({ rows: [category] });
+      if (pathname.endsWith("/dishes/rows")) return Response.json({ rows: [
+        { ...dish, $id: "archived", archived_at: "2026-12-11T00:00:00Z" },
+        { ...dish, $id: "hidden", is_visible: false },
+        dish,
+      ] });
+      assert.equal(pathname, `/v1/storage/buckets/menu-photos/files/${photoId}/view`);
+      return new Response(bytes);
+    };
+    const result = await syncMenu({ root, fetcher });
+    assert.deepEqual(result, { changed: true, dishes: 1, photos: 1 });
+    const [group] = JSON.parse(await readFile(join(dir, "src/data/published-menu.json"), "utf8"));
+    assert.deepEqual(group.items.map(row => row.id), ["visible"]);
+    assert.equal(group.items[0].price_kopecks, 25000);
+    assert.deepEqual(await readFile(join(dir, group.items[0].image)), bytes);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});

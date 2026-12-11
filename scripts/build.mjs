@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { renderMenuPage } from "../src/menu/render.mjs";
-import { validatePublicConfig } from "../src/backend/config.mjs";
+import { validateAppwriteConfig, validatePublicConfig } from "../src/backend/config.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFile(new URL(path, root), "utf8");
@@ -28,8 +28,11 @@ const [
   read("styles/admin.css"),
   read("config/public.json"),
 ]);
-const config = validatePublicConfig(JSON.parse(configText));
-const configScript = `window.EASY_MENU_CONFIG = ${JSON.stringify(config)};\n`;
+const rawConfig = JSON.parse(configText);
+const config = validatePublicConfig(rawConfig);
+const appwrite = validateAppwriteConfig(rawConfig);
+const siteConfig = appwrite ? { ...config, appwrite } : config;
+const configScript = `window.EASY_MENU_CONFIG = ${JSON.stringify(siteConfig)};\n`;
 async function bundle(entry, options = {}) {
   const result = await build({
     absWorkingDir: fileURLToPath(root),
@@ -48,7 +51,7 @@ async function bundle(entry, options = {}) {
 const adminBundle = await bundle("src/admin/app.mjs");
 const livePreview = await bundle("src/menu/live-preview.mjs", {
   format: "esm",
-  define: { EASY_MENU_PREVIEW_CONFIG: JSON.stringify(config) },
+  define: { EASY_MENU_PREVIEW_CONFIG: JSON.stringify(siteConfig) },
 });
 const version = (values) =>
   createHash("sha256").update(values.join("")).digest("hex").slice(0, 12);

@@ -101,23 +101,23 @@
   if (new URLSearchParams(location.search).get("live") === "1") {
     const notice = document.createElement("p");
     notice.setAttribute("role", "status");
-    notice.textContent = "Пробный режим. Проверяем прямую загрузку из Supabase…";
+    notice.textContent = "Пробный режим. Проверяем прямую загрузку меню…";
     status.before(notice);
     const previewUrl = new URL("live-preview.bundle.js", scriptUrl);
     previewUrl.search = new URL(scriptUrl).search;
     import(previewUrl.href).then(async ({ showLiveMenu, checkLivePhoto }) => {
-      const { count, elapsed, samplePhoto } = await showLiveMenu();
+      const { backend, count, elapsed, samplePhoto } = await showLiveMenu();
       buttons = getButtons();
       sections = getSections();
       if (!buttons.some((button) => button.dataset.category === category))
         category = "all";
       bindPhotos();
       update();
-      const result = `Пробный режим. Supabase ответил за ${elapsed} мс. Загружено блюд: ${count}.`;
+      const result = `Пробный режим. ${backend} ответил за ${elapsed} мс. Загружено блюд: ${count}.`;
       notice.textContent = result;
       notice.textContent = `${result} ${await checkLivePhoto(samplePhoto)}`;
     }).catch(() => {
-      notice.textContent = "Пробный режим. Не удалось загрузить меню из Supabase. Показана опубликованная копия.";
+      notice.textContent = "Пробный режим. Не удалось загрузить меню напрямую. Показана опубликованная копия.";
     });
   }
 })();

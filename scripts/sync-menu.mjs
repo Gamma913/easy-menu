@@ -1,18 +1,23 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
-import { validatePublicConfig } from "../src/backend/config.mjs";
+import { validateAppwriteConfig, validatePublicConfig } from "../src/backend/config.mjs";
+import { appwritePhotoPath, readAppwriteCatalogue } from "../src/backend/appwrite-menu.mjs";
 
 const defaultRoot = new URL("../", import.meta.url);
 const json = (value) => JSON.stringify(value, null, 2) + "\n";
 
 // Only the anonymous, publicly visible catalogue is exported. No admin token.
 export async function syncMenu({ root = defaultRoot, fetcher = fetch } = {}) {
-  const config = validatePublicConfig(JSON.parse(await readFile(new URL("config/public.json", root), "utf8")));
-  if (!config.supabaseUrl) throw new Error("Supabase is not configured.");
+  const rawConfig = JSON.parse(await readFile(new URL("config/public.json", root), "utf8"));
+  const config = validatePublicConfig(rawConfig);
+  const appwrite = validateAppwriteConfig(rawConfig);
+  const endpoint = appwrite?.endpoint ?? config.supabaseUrl;
+  if (!endpoint) throw new Error("The menu backend is not configured.");
+  const headers = appwrite ? { "X-Appwrite-Project": appwrite.projectId } : { apikey: config.supabasePublishableKey };
   async function request(path, photo = false) {
-    const response = await fetcher(config.supabaseUrl + path, {
-      headers: { apikey: config.supabasePublishableKey },
+    const response = await fetcher(endpoint + path, {
+      headers,
       signal: AbortSignal.timeout(30000),
       redirect: "error",
     });
@@ -34,6 +39,7 @@ export async function syncMenu({ root = defaultRoot, fetcher = fetch } = {}) {
     }
   }
   async function catalogue() {
+    if (appwrite) return readAppwriteCatalogue(request);
     const categories = await rows("categories", "select=id,name,sort_order&is_visible=eq.true&order=sort_order,id");
     const dishes = await rows("dishes", "select=id,category_id,name,description,price_kopecks,image_path,sort_order&is_visible=eq.true&archived_at=is.null&order=sort_order,id");
     return { categories, dishes };
@@ -49,7 +55,8 @@ export async function syncMenu({ root = defaultRoot, fetcher = fetch } = {}) {
       paths.set(path, path);
     } else {
       if (!/^dishes\/[a-f0-9-]+\/[a-f0-9-]+\.(jpg|jpeg|png|webp)$/.test(path)) throw new Error("Unsafe photo path.");
-      const bytes = await request(`/storage/v1/object/public/menu-photos/${path}`, true);
+      const photoPath = appwrite ? appwritePhotoPath(path) : `/storage/v1/object/public/menu-photos/${path}`;
+      const bytes = await request(photoPath, true);
       const extension = bytes.subarray(0, 3).equals(Buffer.from([255, 216, 255])) ? "jpg"
         : bytes.subarray(0, 8).equals(Buffer.from([137,80,78,71,13,10,26,10])) ? "png"
         : bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP" ? "webp" : null;

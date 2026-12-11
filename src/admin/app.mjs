@@ -1,4 +1,6 @@
-import { getClient, imageUrl, check } from "../backend/client.mjs";
+import { getSupabaseAdmin } from "../backend/supabase-admin.mjs";
+import { getAppwriteAdmin } from "../backend/appwrite-admin.mjs";
+import { validateAppwriteConfig } from "../backend/config.mjs";
 import { validateDish, formatPrice } from "../backend/dish.mjs";
 import { escapeHtml as html } from "../html.mjs";
 import { setupEditorControls } from "./editor-controls.mjs";
@@ -29,8 +31,7 @@ function message(text, error = false) {
 }
 async function publicationMessage() {
   try {
-    const result = await client.rpc("menu_publication_status", {}, { get: true }).abortSignal(AbortSignal.timeout(5000));
-    const state = check(result);
+    const state = await client.publicationStatus();
     if (state.enabled && state.state !== "failed") {
       $("#publication-hint").textContent = "Сохранение сразу запускает публикацию. Изменения появятся после сборки сайта; время зависит от очереди GitHub.";
       return "Публикация запускается сразу после сохранения. Сайт обновится после сборки.";
@@ -55,15 +56,6 @@ function friendly(
 function formError(error) {
   $("#form-error").textContent = friendly(error);
   $("#form-error").hidden = false;
-}
-async function updateDish(dish, changes) {
-  const rows = check(await client.rpc("update_menu_dish", {
-    dish_id: dish.id,
-    expected_updated_at: dish.updated_at,
-    changes,
-  }));
-  if (rows.length === 0)
-    throw Object.assign(new Error("Dish was not updated"), { code: "PGRST116" });
 }
 function options() {
   return categories
@@ -101,7 +93,7 @@ function draw() {
         : "Блюд пока нет.";
   $("#dish-list").innerHTML = filtered
     .map((dish) => {
-      const photo = imageUrl(client, dish.image_path, assetBase);
+      const photo = client.photoUrl(dish.image_path);
       const categoryName =
         categories.find((category) => category.id === dish.category_id)?.name ||
         "";
@@ -132,20 +124,20 @@ async function refresh(onStage = () => {}) {
   let timer;
   const deadline = new Promise((_, reject) => {
     timer = setTimeout(() => {
-      reject(new Error(`Supabase не ответил на ${stage} за 10 секунд. Проверьте подключение и повторите загрузку.`));
+      reject(new Error(`${client.name} не ответил на ${stage} за 10 секунд. Проверьте подключение и повторите загрузку.`));
       controller.abort();
     }, 10000);
   });
   async function load() {
     onStage("Проверяем права доступа…");
-    const allowed = check(await client.rpc("is_menu_admin", {}, { get: true }).abortSignal(signal));
+    const allowed = await client.isAdmin(signal);
     signal.throwIfAborted();
     if (!allowed) throw new Error("Нет доступа к управлению меню.");
     stage = "запрос списка блюд и категорий";
     onStage("Загружаем блюда и категории…");
     return Promise.all([
-      client.from("categories").select("*").order("sort_order").order("id").abortSignal(signal).then(check),
-      client.from("dishes").select("*").order("sort_order").order("id").abortSignal(signal).then(check),
+      client.list("categories", signal),
+      client.list("dishes", signal),
     ]);
   }
   let nextCategories, nextDishes;
@@ -180,7 +172,7 @@ async function loadWorkspace(generation) {
     message("");
   } catch (error) {
     if (generation !== authGeneration) return;
-    message(friendly(error, "Не удалось загрузить меню из Supabase. Проверьте подключение и повторите загрузку."), true);
+    message(friendly(error, `Не удалось загрузить меню из ${client.name}. Проверьте подключение и повторите загрузку.`), true);
     $("#retry-menu").hidden = false;
   }
 }
@@ -236,7 +228,7 @@ function showEditor(dish = null) {
       ) + 1,
     );
   form.elements.is_visible.checked = dish?.is_visible ?? true;
-  const photo = imageUrl(client, dish?.image_path, assetBase);
+  const photo = client.photoUrl(dish?.image_path);
   editorControls.reset(photo);
   $("#form-error").hidden = true;
   $("#editor-title").textContent = dish ? "Изменить блюдо" : "Новое блюдо";
@@ -326,35 +318,21 @@ form.addEventListener("submit", async (event) => {
     if (file) {
       const photo = await preparePhoto(file);
       path = `dishes/${id}/${crypto.randomUUID()}.webp`;
-      check(
-        await client.storage
-          .from("menu-photos")
-          .upload(path, photo, {
-            contentType: "image/webp",
-            cacheControl: "31536000",
-            upsert: false,
-          }),
-      );
+      await client.uploadPhoto(path, photo);
       uploaded = path;
     }
     const payload = { ...values, image_path: path };
     if (editing)
-      await updateDish(editing, payload);
+      await client.updateDish(editing, payload);
     else
-      check(
-        await client
-          .from("dishes")
-          .insert({ id, ...payload })
-          .select()
-          .single(),
-      );
+      await client.addDish(id, payload);
     uploaded = null;
     if (
       editing?.image_path?.startsWith("dishes/") &&
       editing.image_path !== path
     ) {
       try {
-        await client.storage.from("menu-photos").remove([editing.image_path]);
+        await client.removePhoto(editing.image_path);
       } catch {
         /* Saved dish remains valid if old-photo cleanup is unavailable. */
       }
@@ -374,8 +352,9 @@ form.addEventListener("submit", async (event) => {
   } catch (error) {
     // Do not remove the photo after an ambiguous network error: the database
     // may already have committed a record referencing it.
-    if (uploaded && error?.code) {
-      try { await client.storage.from("menu-photos").remove([uploaded]); } catch { /* Leave an orphan rather than break a saved dish. */ }
+    const code = error?.code;
+    if (uploaded && (typeof code === "string" || code >= 400 && code < 500)) {
+      try { await client.removePhoto(uploaded); } catch { /* Leave an orphan rather than break a saved dish. */ }
     }
     if (dialog.open) formError(error);
     else message(friendly(error), true);
@@ -414,7 +393,7 @@ $("#dish-list").addEventListener("click", async (event) => {
         : {
             archived_at: action === "restore" ? null : new Date().toISOString(),
           };
-    await updateDish(dish, payload);
+    await client.updateDish(dish, payload);
     await refresh();
     const notice = await publicationMessage();
     message((
@@ -449,16 +428,14 @@ $("#login-form").addEventListener("submit", async (event) => {
   const button = event.target.querySelector("button");
   button.disabled = true;
   try {
-    check(
-      await client.auth.signInWithPassword({
-        email: event.target.elements.email.value.trim(),
-        password: event.target.elements.password.value,
-      }),
-    );
+    await client.signIn({
+      email: event.target.elements.email.value.trim(),
+      password: event.target.elements.password.value,
+    });
     event.target.elements.password.value = "";
   } catch (error) {
-    message(error?.name === "AuthRetryableFetchError"
-      ? "Не удалось связаться с Supabase для входа. Проверьте подключение и повторите попытку."
+    message(error?.name === "AuthRetryableFetchError" || error instanceof TypeError
+      ? `Не удалось связаться с ${client.name} для входа. Проверьте подключение и повторите попытку.`
       : "Не удалось войти. Проверьте почту и пароль.", true);
   } finally {
     button.disabled = false;
@@ -474,29 +451,26 @@ $("#logout").addEventListener("click", async (event) => {
   const button = event.currentTarget;
   button.disabled = true;
   try {
-    check(await client.auth.signOut());
+    await client.signOut();
   } catch {
-    message("Не удалось завершить сеанс в Supabase. Проверьте подключение и повторите попытку.", true);
+    message(`Не удалось завершить сеанс в ${client.name}. Проверьте подключение и повторите попытку.`, true);
   } finally {
     button.disabled = false;
   }
 });
 
 try {
-  client = getClient({ admin: true });
+  const appwrite = validateAppwriteConfig(window.EASY_MENU_CONFIG);
+  client = appwrite ? getAppwriteAdmin(appwrite, assetBase) : getSupabaseAdmin(assetBase);
   if (!client) {
     $("#setup").hidden = false;
     message("");
   } else {
-    client.auth.onAuthStateChange((event, session) => {
-      if (event !== "TOKEN_REFRESHED" && event !== "INITIAL_SESSION")
-        setTimeout(() => openSession(session), 0);
-    });
-    client.auth
+    client.onSessionChange(openSession);
+    client
       .getSession()
-      .then(({ data, error }) => {
-        if (error) throw error;
-        if (authGeneration === 0) return openSession(data.session);
+      .then(session => {
+        if (authGeneration === 0) return openSession(session);
       })
       .catch(() =>
         message("Не удалось восстановить вход. Обновите страницу.", true),
