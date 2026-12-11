@@ -77,6 +77,7 @@ export async function syncMenu({ root = defaultRoot, fetcher = fetch } = {}) {
       description: dish.description,
       price_kopecks: dish.price_kopecks,
       image: paths.get(dish.image_path) || "",
+      ...(paths.get(dish.image_path)?.startsWith("img/published/") ? { image_source: dish.image_path } : {}),
     })),
   })).filter((category) => category.items.length);
   const snapshot = new URL("src/data/published-menu.json", root);

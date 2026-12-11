@@ -2,6 +2,9 @@ import { renderCategoryFilters, renderMenuSections } from "./render.mjs";
 import { appwritePhotoPath, readAppwriteCatalogue } from "../backend/appwrite-menu.mjs";
 
 const config = EASY_MENU_PREVIEW_CONFIG;
+let cachedPhotos;
+let renderedSections;
+let renderedFilters;
 
 async function getRows(path, signal) {
   const rows = [];
@@ -48,6 +51,8 @@ async function catalogue(signal) {
 
 export async function showLiveMenu() {
   if (!config.supabaseUrl && !config.appwrite) throw new Error("Live preview is not configured");
+  cachedPhotos ??= new Map([...document.querySelectorAll(".dish-photo img[data-photo-source]")]
+    .map(image => [image.dataset.photoSource, image.getAttribute("src")]));
   const signal = AbortSignal.timeout(6000);
   const start = performance.now();
   const { categories, dishes } = await catalogue(signal);
@@ -56,20 +61,32 @@ export async function showLiveMenu() {
     items.get(dish.category_id)?.push({
       ...dish,
       image: dish.image_path || "",
-      photo_url: photoUrl(dish.image_path),
+      photo_url: cachedPhotos.get(dish.image_path) ?? photoUrl(dish.image_path),
     });
   }
   const menu = categories.map(category => ({ ...category, items: items.get(category.id) }))
     .filter(category => category.items.length);
-  const filters = document.querySelector(".category-scroll");
-  filters.querySelectorAll('[data-category]:not([data-category="all"])').forEach(button => button.remove());
-  filters.insertAdjacentHTML("beforeend", renderCategoryFilters(menu));
-  document.querySelector(".menu-sections").innerHTML = renderMenuSections(menu);
+  const filtersMarkup = renderCategoryFilters(menu);
+  const sectionsMarkup = renderMenuSections(menu);
+  const changed = filtersMarkup !== renderedFilters || sectionsMarkup !== renderedSections;
+  const focusedCategory = document.activeElement?.dataset.category;
+  if (filtersMarkup !== renderedFilters) {
+    const filters = document.querySelector(".category-scroll");
+    filters.querySelectorAll('[data-category]:not([data-category="all"])').forEach(button => button.remove());
+    filters.insertAdjacentHTML("beforeend", filtersMarkup);
+    renderedFilters = filtersMarkup;
+  }
+  if (sectionsMarkup !== renderedSections) {
+    document.querySelector(".menu-sections").innerHTML = sectionsMarkup;
+    renderedSections = sectionsMarkup;
+  }
   return {
+    changed,
+    focusedCategory,
     elapsed: Math.round(performance.now() - start),
     backend: config.appwrite ? "Appwrite" : "Supabase",
     count: dishes.length,
-    samplePhoto: menu.flatMap(category => category.items).find(dish => dish.photo_url?.startsWith("https://"))?.photo_url,
+    samplePhoto: dishes.map(dish => photoUrl(dish.image_path)).find(url => url?.startsWith("https://")),
   };
 }
 

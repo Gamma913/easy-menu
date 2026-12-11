@@ -11,9 +11,10 @@ function renderDish(item, availableImages, assetPrefix) {
     item.description ? `<p class="dish-description">${html(item.description)}</p>` : '',
     item.price_kopecks !== null && item.price_kopecks !== undefined ? `<p class="dish-price">${html(formatPrice(item.price_kopecks))}</p>` : '',
   ].filter(Boolean).join('\n            ');
+  const photoSource = item.image_source ? ` data-photo-source="${html(item.image_source)}"` : "";
   return `        <article class="dish" data-name="${html(item.name)}">
           <div class="dish-photo${bowlClass}">
-${imageExists ? `            <img src="${html(item.photo_url || assetPrefix + item.image)}" alt="${html(item.name)}" loading="lazy" width="640" height="480">` : ""}
+${imageExists ? `            <img src="${html(item.photo_url || assetPrefix + item.image)}" alt="${html(item.name)}" loading="lazy" width="640" height="480"${photoSource}>` : ""}
             <div class="dish-placeholder"${imageExists ? " hidden" : ""}>
               <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="33" cy="32" r="17"/><circle cx="33" cy="32" r="12"/><path d="M8 16v12m-4-12v8c0 6 8 6 8 0v-8M8 29v19m49 0V16c-5 3-6 10-6 16h6"/></svg>
               <span>Пока без фото</span>

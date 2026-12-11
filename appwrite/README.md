@@ -32,12 +32,16 @@ node scripts/import-appwrite-menu.mjs /path/to/catalogue.json PROJECT_ID https:/
 
 5. Создайте аккаунты администраторов в Appwrite и добавьте их в команду
    `menu-admins`. Экспорт каталога не включает аккаунты и пароли.
-6. Для немедленной публикации разверните `publish-menu/main.mjs` как Node.js
+6. В базе `easy-menu` создайте таблицу `menu-updates` с правом чтения
+   `Any` и выключенными правами на уровне строк. Добавьте обязательное
+   строковое поле `version` длиной 36 и строку `current` с UUID в этом поле.
+   Разверните `publish-menu/main.mjs` как Node.js
    Function с закрытым HTTP-вызовом и событиями
    `tablesdb.easy-menu.tables.dishes.rows.*.create`,
    `tablesdb.easy-menu.tables.dishes.rows.*.update` и
    `tablesdb.easy-menu.tables.dishes.rows.*.delete`. Добавьте секрет
    `EASY_MENU_GITHUB_ACTIONS_TOKEN` с правом Actions write в GitHub-репозитории.
+   Добавьте функции разрешение `rows.write` для записи уведомления после сохранения.
 7. Перед переключением рабочей админки проверьте вход, сохранение, права гостя,
    загрузку фото и вызов публикации на временном блюде. Затем добавьте секцию
    `appwrite` с полями `endpoint`, `projectId` и `instantPublication` в

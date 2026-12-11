@@ -98,26 +98,68 @@
   bindPhotos();
   update();
   revealAnchorCategory();
-  if (new URLSearchParams(location.search).get("live") === "1") {
-    const notice = document.createElement("p");
+  const live = document.body.dataset.menuSource === "live";
+  const debug = new URLSearchParams(location.search).get("live") === "1";
+  if (!live && !debug) return;
+
+  let notice;
+  if (debug) {
+    notice = document.createElement("p");
     notice.setAttribute("role", "status");
     notice.textContent = "Пробный режим. Проверяем прямую загрузку меню…";
     status.before(notice);
-    const previewUrl = new URL("live-preview.bundle.js", scriptUrl);
-    previewUrl.search = new URL(scriptUrl).search;
-    import(previewUrl.href).then(async ({ showLiveMenu, checkLivePhoto }) => {
-      const { backend, count, elapsed, samplePhoto } = await showLiveMenu();
-      buttons = getButtons();
-      sections = getSections();
-      if (!buttons.some((button) => button.dataset.category === category))
-        category = "all";
-      bindPhotos();
-      update();
-      const result = `Пробный режим. ${backend} ответил за ${elapsed} мс. Загружено блюд: ${count}.`;
-      notice.textContent = result;
-      notice.textContent = `${result} ${await checkLivePhoto(samplePhoto)}`;
-    }).catch(() => {
-      notice.textContent = "Пробный режим. Не удалось загрузить меню напрямую. Показана опубликованная копия.";
-    });
   }
+
+  function loadModule(filename) {
+    const url = new URL(filename, scriptUrl);
+    url.search = new URL(scriptUrl).search;
+    return import(url.href);
+  }
+
+  const showError = () => {
+    if (notice) notice.textContent = "Пробный режим. Не удалось обновить меню напрямую.";
+  };
+  loadModule("live-preview.bundle.js").then(({ showLiveMenu, checkLivePhoto }) => {
+    let loading = false;
+    let refreshPending = false;
+    async function refresh() {
+      if (loading) {
+        refreshPending = true;
+        return;
+      }
+      loading = true;
+      try {
+        const { changed, focusedCategory, backend, count, elapsed, samplePhoto } = await showLiveMenu();
+        if (changed) {
+          buttons = getButtons();
+          sections = getSections();
+          if (!buttons.some(button => button.dataset.category === category)) category = "all";
+          bindPhotos();
+          update();
+          buttons.find(button => button.dataset.category === focusedCategory)?.focus({ preventScroll: true });
+        }
+        if (notice) {
+          const result = `Пробный режим. ${backend} ответил за ${elapsed} мс. Загружено блюд: ${count}.`;
+          notice.textContent = result;
+          notice.textContent = `${result} ${await checkLivePhoto(samplePhoto)}`;
+        }
+      } catch {
+        showError();
+      } finally {
+        loading = false;
+        if (refreshPending) {
+          refreshPending = false;
+          refresh();
+        }
+      }
+    }
+
+    refresh();
+    if (!live) return;
+    loadModule("realtime.bundle.js").then(({ watchLiveMenu }) => watchLiveMenu(refresh)).catch(() => {});
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) refresh();
+    });
+    window.addEventListener("online", refresh);
+  }).catch(showError);
 })();

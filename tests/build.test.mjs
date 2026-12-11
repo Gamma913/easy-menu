@@ -56,6 +56,7 @@ test("build publishes only the main menu and removes obsolete pages", async () =
       "admin.bundle.js",
       "live-preview.bundle.js",
       "menu.js",
+      "realtime.bundle.js",
     ]);
     assert.deepEqual((await readdir(join(dist, "styles"))).sort(), [
       "admin.css",
@@ -67,7 +68,8 @@ test("build publishes only the main menu and removes obsolete pages", async () =
     assert.equal(page, await readFile(join(temporary, "index.html"), "utf8"));
     const snapshot = JSON.parse(await readFile(join(temporary, 'src/data/published-menu.json'), 'utf8'));
     assert.equal((page.match(/data-name=/g) || []).length, snapshot.reduce((count, category) => count + category.items.length, 0));
-    assert.ok(page.includes('data-menu-source="static"'));
+    const config = JSON.parse(await readFile(join(temporary, "config/public.json"), "utf8"));
+    assert.ok(page.includes(`data-menu-source="${config.appwrite ? "live" : "static"}"`));
     assert.ok(!page.includes('supabase'));
     assert.ok(!page.includes('menu-data.bundle.js'));
     assert.ok(!page.includes('live-preview.bundle.js'));

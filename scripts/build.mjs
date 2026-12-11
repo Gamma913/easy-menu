@@ -53,9 +53,13 @@ const livePreview = await bundle("src/menu/live-preview.mjs", {
   format: "esm",
   define: { EASY_MENU_PREVIEW_CONFIG: JSON.stringify(siteConfig) },
 });
+const realtime = await bundle("src/menu/realtime.mjs", {
+  format: "esm",
+  define: { EASY_MENU_PREVIEW_CONFIG: JSON.stringify({ appwrite }) },
+});
 const version = (values) =>
   createHash("sha256").update(values.join("")).digest("hex").slice(0, 12);
-const assetVersion = version([css, script, menuText, livePreview]);
+const assetVersion = version([css, script, menuText, livePreview, realtime]);
 const publishedMenu = JSON.parse(menuText);
 const availableImages = new Set(images.map((name) => `img/${name.replaceAll('\\', '/')}`));
 for (const category of publishedMenu) {
@@ -68,7 +72,7 @@ const output = renderMenuPage(
   template,
   {
     ...JSON.parse(siteText),
-    menuSource: "static",
+    menuSource: appwrite ? "live" : "static",
   },
   publishedMenu,
   availableImages,
@@ -84,6 +88,7 @@ const generated = {
   "config.js": configScript,
   "scripts/admin.bundle.js": adminBundle,
   "scripts/live-preview.bundle.js": livePreview,
+  "scripts/realtime.bundle.js": realtime,
 };
 
 if (process.argv.includes("--check")) {

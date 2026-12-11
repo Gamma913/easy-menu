@@ -99,6 +99,7 @@ test("Appwrite publication exports only visible dishes with local photo copies",
     assert.equal(group.id, "супы");
     assert.deepEqual(group.items.map(row => row.id), ["visible"]);
     assert.equal(group.items[0].price_kopecks, 25000);
+    assert.equal(group.items[0].image_source, photoPath);
     assert.deepEqual(await readFile(join(dir, group.items[0].image)), bytes);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
