@@ -236,6 +236,7 @@ test("database RLS protects edits, hidden dishes, admin membership and photo upl
     `);
     const publication = await readFile(new URL('../supabase/migrations/202612090001_publish_menu.sql', import.meta.url), 'utf8');
     await db.exec(publication.replace('create extension if not exists pg_net with schema extensions;', ''));
+    await db.exec(await readFile(new URL('../supabase/migrations/202612110002_scope_publication_status.sql', import.meta.url), 'utf8'));
     const publicationState = async () => (await db.query('select public.menu_publication_status() as status')).rows[0].status;
     await role('anon');
     await assert.rejects(publicationState());
