@@ -12,8 +12,8 @@ export function appwritePhotoPath(path) {
   return `/storage/buckets/${menuPhotos}/files/${fileId}/view`;
 }
 
-export function normalizeAppwriteRow({ $id, $updatedAt, $permissions, $tableId, $databaseId, $createdAt, $sequence, ...fields }) {
-  return { ...fields, id: $id, updated_at: $updatedAt };
+export function normalizeAppwriteRow({ $id, $updatedAt, $permissions, $tableId, $databaseId, $createdAt, $sequence, slug, ...fields }) {
+  return { ...fields, id: slug ?? $id, updated_at: $updatedAt };
 }
 
 export function menuOrder(first, second) {

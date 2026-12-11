@@ -25,7 +25,14 @@ export function getAppwriteAdmin({ endpoint, projectId, instantPublication }, as
 
   async function dishPermissions(dish) {
     if (!dish.is_visible || dish.archived_at) return [];
-    const category = await tables.getRow({ databaseId: menuDatabase, tableId: "categories", rowId: dish.category_id });
+    const categories = await tables.listRows({
+      databaseId: menuDatabase,
+      tableId: "categories",
+      queries: [Query.equal("slug", dish.category_id), Query.limit(1)],
+      total: false,
+    });
+    const category = categories.rows[0];
+    if (!category) throw new Error("Категория блюда не найдена. Обновите список и попробуйте ещё раз.");
     return publicRead(category.is_visible);
   }
 

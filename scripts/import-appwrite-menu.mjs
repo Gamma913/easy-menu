@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { validateAppwriteConfig, validatePublicConfig } from "../src/backend/config.mjs";
 import { appwritePhotoId, appwritePhotoPath, menuDatabase, menuPhotos } from "../src/backend/appwrite-menu.mjs";
 
@@ -14,9 +15,10 @@ const dishes = new Set(snapshot.dishes.map(row => row.id));
 if (categories.size !== snapshot.categories.length || dishes.size !== snapshot.dishes.length ||
     snapshot.dishes.some(row => !categories.has(row.category_id)))
   throw new Error("The snapshot has duplicate IDs or missing categories.");
-for (const { id } of [...snapshot.categories, ...snapshot.dishes]) {
+for (const { id } of snapshot.dishes) {
   if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/.test(id)) throw new Error("Invalid catalogue ID.");
 }
+const categoryRowId = slug => "cat-" + createHash("sha256").update(slug).digest("hex").slice(0, 32);
 
 async function appwrite(path, { method = "GET", data, expected = [200] } = {}) {
   const headers = { "X-Appwrite-Project": target.projectId, "X-Appwrite-Key": key };
@@ -70,7 +72,7 @@ for (const { image_path } of snapshot.dishes) {
 }
 for (const path of photos) await uploadPhoto(path);
 for (const { id, name, sort_order, is_visible } of snapshot.categories)
-  await writeRow("categories", id, { name, sort_order, is_visible }, is_visible);
+  await writeRow("categories", categoryRowId(id), { slug: id, name, sort_order, is_visible }, is_visible);
 for (const row of snapshot.dishes) {
   const { id, name, description, category_id, sort_order, is_visible, image_path, price_kopecks, archived_at } = row;
   const visible = is_visible && !archived_at && categories.get(category_id).is_visible;

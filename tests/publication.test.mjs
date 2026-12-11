@@ -78,8 +78,8 @@ test("Appwrite publication exports only visible dishes with local photo copies",
     const bytes = Buffer.from([255, 216, 255, 1, 2, 3]);
     const photoId = "22222222-2222-4222-8222-222222222222";
     const photoPath = `dishes/11111111-1111-4111-8111-111111111111/${photoId}.jpg`;
-    const category = { $id: "soups", name: "Супы", is_visible: true, sort_order: 0 };
-    const dish = { $id: "visible", category_id: "soups", name: "Суп", is_visible: true,
+    const category = { $id: "cat-123", slug: "супы", name: "Супы", is_visible: true, sort_order: 0 };
+    const dish = { $id: "visible", category_id: "супы", name: "Суп", is_visible: true,
       sort_order: 1, image_path: photoPath, price_kopecks: 25000, archived_at: null };
     const fetcher = async (url, options) => {
       assert.deepEqual(options.headers, { "X-Appwrite-Project": "test-menu" });
@@ -96,6 +96,7 @@ test("Appwrite publication exports only visible dishes with local photo copies",
     const result = await syncMenu({ root, fetcher });
     assert.deepEqual(result, { changed: true, dishes: 1, photos: 1 });
     const [group] = JSON.parse(await readFile(join(dir, "src/data/published-menu.json"), "utf8"));
+    assert.equal(group.id, "супы");
     assert.deepEqual(group.items.map(row => row.id), ["visible"]);
     assert.equal(group.items[0].price_kopecks, 25000);
     assert.deepEqual(await readFile(join(dir, group.items[0].image)), bytes);

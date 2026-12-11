@@ -1,1 +1,1 @@
-window.EASY_MENU_CONFIG = {"supabaseUrl":"https://glqkovbsdrrarwbfujck.supabase.co","supabasePublishableKey":"sb_publishable_-_n4R-fO5--SMui66FnOsQ_adeeHqly"};
+window.EASY_MENU_CONFIG = {"supabaseUrl":"https://glqkovbsdrrarwbfujck.supabase.co","supabasePublishableKey":"sb_publishable_-_n4R-fO5--SMui66FnOsQ_adeeHqly","appwrite":{"endpoint":"https://fra.cloud.appwrite.io/v1","projectId":"6b1c2290cfe957380d08","instantPublication":true}};
