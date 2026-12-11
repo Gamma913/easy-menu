@@ -170,6 +170,13 @@
         "image": "img/published/3bf239bf6209113c2b330a7d74c8cc78f42d1bc0bc30109a6d209ccc63914b80.webp"
       },
       {
+        "id": "00000000-0000-4000-8000-000000000025",
+        "name": "Стейк из индейки",
+        "description": "",
+        "price_kopecks": null,
+        "image": "img/published/2230ba95d4362a99a2a713f788f3d8ae61a2c6f94c0356ca2edf77d707e7bfb7.webp"
+      },
+      {
         "id": "00000000-0000-4000-8000-000000000027",
         "name": "Бефстроганов с пюре",
         "description": "",
