@@ -124,16 +124,37 @@ function draw() {
   );
 }
 
-async function refresh() {
+async function refresh(onStage = () => {}) {
   const generation = authGeneration;
-  if (!check(await client.rpc("is_menu_admin")))
-    throw new Error("Нет доступа к управлению меню.");
-  const [categoryResult, dishResult] = await Promise.all([
-    client.from("categories").select("*").order("sort_order").order("id"),
-    client.from("dishes").select("*").order("sort_order").order("id"),
-  ]);
-  const nextCategories = check(categoryResult);
-  const nextDishes = check(dishResult);
+  const controller = new AbortController();
+  const { signal } = controller;
+  let stage = "проверку прав доступа";
+  let timer;
+  const deadline = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error(`Supabase не ответил на ${stage} за 10 секунд. Проверьте подключение и повторите загрузку.`));
+      controller.abort();
+    }, 10000);
+  });
+  async function load() {
+    onStage("Проверяем права доступа…");
+    const allowed = check(await client.rpc("is_menu_admin").abortSignal(signal));
+    signal.throwIfAborted();
+    if (!allowed) throw new Error("Нет доступа к управлению меню.");
+    stage = "запрос списка блюд и категорий";
+    onStage("Загружаем блюда и категории…");
+    return Promise.all([
+      client.from("categories").select("*").order("sort_order").order("id").abortSignal(signal).then(check),
+      client.from("dishes").select("*").order("sort_order").order("id").abortSignal(signal).then(check),
+    ]);
+  }
+  let nextCategories, nextDishes;
+  try {
+    [nextCategories, nextDishes] = await Promise.race([load(), deadline]);
+  } finally {
+    clearTimeout(timer);
+    controller.abort();
+  }
   if (generation !== authGeneration) return;
   categories = nextCategories;
   dishes = nextDishes;
@@ -147,11 +168,29 @@ async function refresh() {
   draw();
 }
 
+async function loadWorkspace(generation) {
+  $("#retry-menu").hidden = true;
+  try {
+    await refresh(text => {
+      if (generation === authGeneration) message(text);
+    });
+    if (generation !== authGeneration) return;
+    $("#workspace").hidden = false;
+    publicationMessage();
+    message("");
+  } catch (error) {
+    if (generation !== authGeneration) return;
+    message(friendly(error, "Не удалось загрузить меню из Supabase. Проверьте подключение и повторите загрузку."), true);
+    $("#retry-menu").hidden = false;
+  }
+}
+
 async function openSession(session) {
   const generation = ++authGeneration;
   $("#login").hidden = Boolean(session);
   $("#workspace").hidden = true;
   $("#logout").hidden = !session;
+  $("#retry-menu").hidden = true;
   if (!session) {
     dishes = [];
     categories = [];
@@ -163,24 +202,10 @@ async function openSession(session) {
     message("");
     return;
   }
-  message("Загружаем меню…");
-  try {
-    await refresh();
-    if (generation !== authGeneration) return;
-    $("#workspace").hidden = false;
-    publicationMessage();
-    message("");
-  } catch (error) {
-    if (generation !== authGeneration) return;
-    message(
-      friendly(
-        error,
-        "Не удалось загрузить меню. Проверьте подключение и настройку доступа.",
-      ),
-      true,
-    );
-  }
+  await loadWorkspace(generation);
 }
+
+$("#retry-menu").addEventListener("click", () => loadWorkspace(authGeneration));
 
 function showEditor(dish = null) {
   draftId = dish?.id || crypto.randomUUID();
@@ -458,14 +483,14 @@ try {
     message("");
   } else {
     client.auth.onAuthStateChange((event, session) => {
-      if (event !== "TOKEN_REFRESHED")
+      if (event !== "TOKEN_REFRESHED" && event !== "INITIAL_SESSION")
         setTimeout(() => openSession(session), 0);
     });
     client.auth
       .getSession()
       .then(({ data, error }) => {
         if (error) throw error;
-        return openSession(data.session);
+        if (authGeneration === 0) return openSession(data.session);
       })
       .catch(() =>
         message("Не удалось восстановить вход. Обновите страницу.", true),
