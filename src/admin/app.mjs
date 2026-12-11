@@ -56,6 +56,15 @@ function formError(error) {
   $("#form-error").textContent = friendly(error);
   $("#form-error").hidden = false;
 }
+async function updateDish(dish, changes) {
+  const rows = check(await client.rpc("update_menu_dish", {
+    dish_id: dish.id,
+    expected_updated_at: dish.updated_at,
+    changes,
+  }));
+  if (rows.length === 0)
+    throw Object.assign(new Error("Dish was not updated"), { code: "PGRST116" });
+}
 function options() {
   return categories
     .map(
@@ -305,15 +314,7 @@ form.addEventListener("submit", async (event) => {
     }
     const payload = { ...values, image_path: path };
     if (editing)
-      check(
-        await client
-          .from("dishes")
-          .update(payload)
-          .eq("id", id)
-          .eq("updated_at", editing.updated_at)
-          .select()
-          .single(),
-      );
+      await updateDish(editing, payload);
     else
       check(
         await client
@@ -388,15 +389,7 @@ $("#dish-list").addEventListener("click", async (event) => {
         : {
             archived_at: action === "restore" ? null : new Date().toISOString(),
           };
-    check(
-      await client
-        .from("dishes")
-        .update(payload)
-        .eq("id", dish.id)
-        .eq("updated_at", dish.updated_at)
-        .select()
-        .single(),
-    );
+    await updateDish(dish, payload);
     await refresh();
     const notice = await publicationMessage();
     message((

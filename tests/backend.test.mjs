@@ -207,6 +207,24 @@ test("database RLS protects edits, hidden dishes, admin membership and photo upl
       "Сохранённое изменение",
     );
 
+    await db.exec(await readFile(new URL('../supabase/migrations/202612110001_update_dish.sql', import.meta.url), 'utf8'));
+    const revision = (await db.query('select updated_at::text from public.dishes where id=$1', [original.id])).rows[0].updated_at;
+    const saveDish = (version, changes) => db.query(
+      'select * from public.update_menu_dish($1, $2, $3)',
+      [original.id, version, changes],
+    );
+    await role('anon');
+    await assert.rejects(saveDish(revision, {name: 'No access'}));
+    await role('authenticated', guest);
+    assert.equal((await saveDish(revision, {name: 'No access'})).rows.length, 0);
+    await role('authenticated', admin);
+    const saved = (await saveDish(revision, {price_kopecks: null, is_visible: true})).rows[0];
+    assert.equal(saved.price_kopecks, null);
+    assert.equal(saved.is_visible, true);
+    assert.equal(saved.name, 'Сохранённое изменение');
+    assert.equal((await saveDish(revision, {name: 'Stale'})).rows.length, 0);
+    await role('postgres');
+
     // Run the real trigger and access rules with a local pg_net/Vault transport stub.
     await db.exec(`
       create schema vault; create schema net;
