@@ -29,7 +29,7 @@ function message(text, error = false) {
 }
 async function publicationMessage() {
   try {
-    const result = await client.rpc("menu_publication_status").abortSignal(AbortSignal.timeout(5000));
+    const result = await client.rpc("menu_publication_status", {}, { get: true }).abortSignal(AbortSignal.timeout(5000));
     const state = check(result);
     if (state.enabled && state.state !== "failed") {
       $("#publication-hint").textContent = "Сохранение сразу запускает публикацию. Изменения появятся после сборки сайта; время зависит от очереди GitHub.";
@@ -138,7 +138,7 @@ async function refresh(onStage = () => {}) {
   });
   async function load() {
     onStage("Проверяем права доступа…");
-    const allowed = check(await client.rpc("is_menu_admin").abortSignal(signal));
+    const allowed = check(await client.rpc("is_menu_admin", {}, { get: true }).abortSignal(signal));
     signal.throwIfAborted();
     if (!allowed) throw new Error("Нет доступа к управлению меню.");
     stage = "запрос списка блюд и категорий";
@@ -456,23 +456,29 @@ $("#login-form").addEventListener("submit", async (event) => {
       }),
     );
     event.target.elements.password.value = "";
-  } catch {
-    message("Не удалось войти. Проверьте почту и пароль.", true);
+  } catch (error) {
+    message(error?.name === "AuthRetryableFetchError"
+      ? "Не удалось связаться с Supabase для входа. Проверьте подключение и повторите попытку."
+      : "Не удалось войти. Проверьте почту и пароль.", true);
   } finally {
     button.disabled = false;
   }
 });
-$("#logout").addEventListener("click", async () => {
+$("#logout").addEventListener("click", async (event) => {
   if (saving) return;
   if (dialog.open) {
     if (dirty && !confirm("Выйти без сохранения изменений?")) return;
     dirty = false;
     dialog.close();
   }
+  const button = event.currentTarget;
+  button.disabled = true;
   try {
     check(await client.auth.signOut());
   } catch {
-    message("Не удалось выйти. Попробуйте ещё раз.", true);
+    message("Не удалось завершить сеанс в Supabase. Проверьте подключение и повторите попытку.", true);
+  } finally {
+    button.disabled = false;
   }
 });
 
