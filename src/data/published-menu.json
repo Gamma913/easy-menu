@@ -268,7 +268,8 @@
         "name": "Греческий",
         "description": "",
         "price_kopecks": null,
-        "image": ""
+        "image": "img/published/1f1199be21f6cedabe97642c3402db06e235bf7308094700107e018d77cecc4d.webp",
+        "image_source": "dishes/00000000-0000-4000-8000-000000000039/501f60e7-2f0a-46fc-a345-03c5eaa8a350.webp"
       },
       {
         "id": "00000000-0000-4000-8000-000000000040",
