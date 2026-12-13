@@ -298,22 +298,8 @@
         "name": "Кимпаб с курицей и овощами",
         "description": "",
         "price_kopecks": null,
-        "image": "img/published/f912be5bb5d436bf87254a1ce8b7dd468bdda12555c9abedd54cb24df0a7f283.webp",
-        "image_source": "dishes/00000000-0000-4000-8000-000000000045/2135ebda-dd3e-4169-b424-e7cdbcc51118.webp"
-      },
-      {
-        "id": "00000000-0000-4000-8000-000000000046",
-        "name": "Хрустящие наггетсы с медово-горчичным соусом",
-        "description": "",
-        "price_kopecks": null,
-        "image": ""
-      },
-      {
-        "id": "00000000-0000-4000-8000-000000000048",
-        "name": "Картофельные дольки со специями",
-        "description": "",
-        "price_kopecks": null,
-        "image": ""
+        "image": "img/published/22654c2d7b47d93a6e7629481d200cf97cc2b77fd5e7b53b3fbc0936b4856709.webp",
+        "image_source": "dishes/00000000-0000-4000-8000-000000000045/44a91295-ef95-43f3-bc2b-26a8d108dd99.webp"
       }
     ]
   },
