@@ -203,10 +203,11 @@
       },
       {
         "id": "00000000-0000-4000-8000-000000000028",
-        "name": "Тефтели в сливочном соусе с рисом",
+        "name": "Тефтели в сливочном соусе с пюре",
         "description": "",
         "price_kopecks": null,
-        "image": ""
+        "image": "img/published/8cd129614e4e06c8141dc03cbfa2bbe5e9de24ac0658f51ed25e5af6c4ac31ab.webp",
+        "image_source": "dishes/00000000-0000-4000-8000-000000000028/3218cb3d-72d7-47d7-8c4c-463e4fc9abf2.webp"
       }
     ]
   },
