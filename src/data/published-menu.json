@@ -220,7 +220,8 @@
         "name": "«Мимоза»",
         "description": "",
         "price_kopecks": null,
-        "image": ""
+        "image": "img/published/79c7a20353dea7ca14343574e83b290aacabd3ed43c9b73b40e706ae258be8a5.webp",
+        "image_source": "dishes/00000000-0000-4000-8000-000000000033/fe870ddb-d300-4f8a-a611-52c366687aae.webp"
       },
       {
         "id": "00000000-0000-4000-8000-000000000034",
